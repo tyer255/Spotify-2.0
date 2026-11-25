@@ -1,6 +1,6 @@
 {
   "name": "Spotiz",
-  "description": "A high-fidelity Progressive Web App (PWA) music streaming application with offline caching, installable home-screen experience, custom acoustic soundwave emblem logo, real audio playback, synchronized lyrics, global search, and personalized playlists.",
+  "description": "Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio at https://headphonix.ai.studio.",
   "requestFramePermissions": [
     "camera",
     "microphone"

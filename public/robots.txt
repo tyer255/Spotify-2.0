@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Allow: /sitemap.xml
+Allow: /favicon.ico
+Allow: /favicon.png
+Allow: /favicon-*.png
+Allow: /apple-touch-icon.png
+Allow: /pwa-*.png
+Allow: /spotiz-premium-headphone-*.png
+Allow: /manifest.webmanifest
+Allow: /manifest.json
+
+# Disallow internal API routes from search crawlers
+Disallow: /api/
+
+Sitemap: https://headphonix.ai.studio/sitemap.xml

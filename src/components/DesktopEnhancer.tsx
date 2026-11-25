@@ -1,159 +1,116 @@
-import React, { useEffect, useState } from 'react';
-import { FastAverageColor } from 'fast-average-color';
-
-export const DesktopEnhancer = () => {
-  const [facColor, setFacColor] = useState<string>('transparent');
-
-  useEffect(() => {
-    // Only apply on tablet and desktop screens (md and above)
-    if (typeof window === 'undefined' || window.innerWidth < 768) return;
-
-    let fac: FastAverageColor | null = null;
-    try {
-      fac = new FastAverageColor();
-    } catch (e) {
-      console.warn('FastAverageColor initialization failed', e);
-    }
-
-    const facColorCache = new Map<string, string>();
-    let idleExtractionId: any = null;
-
-    const handleTrackChange = (e: any) => {
-      const { url } = e.detail || {};
-
-      if (!url) {
-        setFacColor('transparent');
-        return;
-      }
-
-      if (facColorCache.has(url)) {
-        setFacColor(facColorCache.get(url)!);
-        return;
-      }
-
-      if (!fac) {
-        setFacColor('transparent');
-        return;
-      }
-
-      // Cancel prior idle extraction if user switched tracks quickly
-      if (idleExtractionId) {
-        if ('cancelIdleCallback' in window) {
-          (window as any).cancelIdleCallback(idleExtractionId);
-        } else {
-          clearTimeout(idleExtractionId);
-        }
-        idleExtractionId = null;
-      }
-
-      // Defer color extraction to idle time with low priority so track transition is 100% smooth
-      const scheduleIdle = window.requestIdleCallback || ((cb: any) => setTimeout(cb, 200));
-      idleExtractionId = scheduleIdle(async () => {
-        idleExtractionId = null;
-        try {
-          const color = await fac.getColorAsync(url);
-          facColorCache.set(url, color.hex);
-          setFacColor(color.hex);
-        } catch (err) {
-          setFacColor('transparent');
-        }
-      });
-    };
-
-    window.addEventListener('spotiz-track-changed', handleTrackChange);
-    return () => {
-      window.removeEventListener('spotiz-track-changed', handleTrackChange);
-      if (idleExtractionId) {
-        if ('cancelIdleCallback' in window) {
-          (window as any).cancelIdleCallback(idleExtractionId);
-        } else {
-          clearTimeout(idleExtractionId);
-        }
-      }
-    };
-  }, []);
-
-  // Smooth mouse drag-to-scroll for horizontal containers (zero lag)
-  useEffect(() => {
-    if (typeof window === 'undefined' || window.innerWidth < 768) return;
-
+// src/components/DesktopEnhancer.tsx
+import { useEffect as useEffect2 } from "react";
+import { Fragment as Fragment2, jsx as jsx2 } from "react/jsx-runtime";
+var DesktopEnhancer = () => {
+  useEffect2(() => {
+    if (typeof window === "undefined" || window.innerWidth < 768) return;
     let isDown = false;
     let startX = 0;
     let scrollLeft = 0;
     let dragged = false;
-    let activeSlider: HTMLElement | null = null;
-
-    const onMouseDown = (e: MouseEvent) => {
-      const slider = (e.target as HTMLElement).closest('.overflow-x-auto') as HTMLElement;
+    let activeSlider = null;
+    const onMouseDown = (e) => {
+      const target = e.target;
+      if (!target || target.closest('button, a, input, select, textarea, [role="button"], [role="menuitem"]')) {
+        return;
+      }
+      const slider = target.closest(".overflow-x-auto");
       if (!slider) return;
-      
       isDown = true;
       dragged = false;
       activeSlider = slider;
       startX = e.pageX - slider.offsetLeft;
       scrollLeft = slider.scrollLeft;
-      slider.style.scrollBehavior = 'auto'; 
-      slider.style.cursor = 'grabbing';
+      slider.style.scrollBehavior = "auto";
+      slider.style.cursor = "grabbing";
+      document.addEventListener("mousemove", onMouseMove, { passive: true });
+      document.addEventListener("mouseup", onMouseLeaveOrUp);
+      document.addEventListener("mouseleave", onMouseLeaveOrUp);
     };
-
     const onMouseLeaveOrUp = () => {
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseLeaveOrUp);
+      document.removeEventListener("mouseleave", onMouseLeaveOrUp);
       if (!isDown || !activeSlider) return;
       isDown = false;
-      activeSlider.style.cursor = '';
-      activeSlider.style.scrollBehavior = '';
-      activeSlider.style.pointerEvents = '';
-      
+      activeSlider.style.cursor = "";
+      activeSlider.style.scrollBehavior = "";
+      activeSlider.style.pointerEvents = "";
       if (dragged) {
-        const preventClick = (ev: Event) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          window.removeEventListener('click', preventClick, true);
+        const preventClick = (ev3) => {
+          ev3.preventDefault();
+          ev3.stopPropagation();
+          window.removeEventListener("click", preventClick, true);
         };
-        window.addEventListener('click', preventClick, true);
-        setTimeout(() => window.removeEventListener('click', preventClick, true), 80);
+        window.addEventListener("click", preventClick, true);
+        setTimeout(() => window.removeEventListener("click", preventClick, true), 80);
       }
       activeSlider = null;
     };
-
-    const onMouseMove = (e: MouseEvent) => {
+    const onMouseMove = (e) => {
       if (!isDown || !activeSlider) return;
-      const x = e.pageX - activeSlider.offsetLeft;
-      const walk = (x - startX) * 1.5;
+      const x8 = e.pageX - activeSlider.offsetLeft;
+      const walk = (x8 - startX) * 1.5;
       if (Math.abs(walk) > 5) {
         dragged = true;
-        activeSlider.style.pointerEvents = 'none';
+        activeSlider.style.pointerEvents = "none";
       }
       activeSlider.scrollLeft = scrollLeft - walk;
     };
-
-    document.addEventListener('mousedown', onMouseDown);
-    document.addEventListener('mouseleave', onMouseLeaveOrUp);
-    document.addEventListener('mouseup', onMouseLeaveOrUp);
-    document.addEventListener('mousemove', onMouseMove, { passive: true });
-
+    document.addEventListener("mousedown", onMouseDown);
     return () => {
-      document.removeEventListener('mousedown', onMouseDown);
-      document.removeEventListener('mouseleave', onMouseLeaveOrUp);
-      document.removeEventListener('mouseup', onMouseLeaveOrUp);
-      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseleave", onMouseLeaveOrUp);
+      document.removeEventListener("mouseup", onMouseLeaveOrUp);
     };
   }, []);
-
-  return (
-    <>
-      {/* High-Performance Ambient Glow (Hardware Accelerated Pure CSS, 0ms lag, zero CPU burn) */}
-      <div 
-        className="hidden md:block fixed inset-0 pointer-events-none overflow-hidden transition-all duration-700 ease-out" 
-        style={{ 
-          background: facColor !== 'transparent' 
-            ? `radial-gradient(circle at 85% 25%, ${facColor}18 0%, transparent 55%), radial-gradient(circle at 15% 75%, ${facColor}12 0%, transparent 50%), #121212` 
-            : '#121212',
-          zIndex: -10,
-          transform: 'translateZ(0)'
-        }}
-      >
-        <div className="absolute inset-0 bg-[#0a0a0a]/50 pointer-events-none" />
-      </div>
-    </>
-  );
+  useEffect2(() => {
+    if (typeof window === "undefined") return;
+    // Universal wheel-isolation guard: ensure mouse-wheel / touchpad scrolling over any
+    // <input type="range"> never accidentally changes playback progress or volume,
+    // while allowing the parent scrollable panel to scroll naturally.
+    const handleGlobalWheelCapture = (e: WheelEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.tagName === "INPUT" && (target as HTMLInputElement).type === "range") {
+        (target as HTMLInputElement).blur();
+      } else if (
+        document.activeElement &&
+        document.activeElement.tagName === "INPUT" &&
+        (document.activeElement as HTMLInputElement).type === "range"
+      ) {
+        (document.activeElement as HTMLInputElement).blur();
+      }
+    };
+    window.addEventListener("wheel", handleGlobalWheelCapture, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener("wheel", handleGlobalWheelCapture, { capture: true } as any);
+    };
+  }, []);
+  return /* @__PURE__ */ jsx2(Fragment2, {
+    children: /* @__PURE__ */ jsx2("style", {
+      children: `
+        @media (min-width: 1024px) {
+          /* Spotify Desktop 3-pane surface & scrollbar architecture */
+          ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+          }
+          ::-webkit-scrollbar-track {
+            background: transparent;
+          }
+          ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 4px;
+          }
+          ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.4);
+          }
+        }
+      `
+    })
+  });
 };
+
+export { DesktopEnhancer };

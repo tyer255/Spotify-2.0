@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+:root {
+  --c1: #242424;
+  --c2: #161616;
+  --c3: #0e0e0e;
+  --ambient-glass-bg: rgba(18, 18, 18, 0.45);
+}
+
+/* ==========================================================================
+   SCOPED APP-WIDE AMBIENT GLASS ARCHITECTURE
+   Targets ONLY verified layout wrappers tagged with data-ambient-* attributes.
+   Never uses broad .fixed.inset-0.z-50 or blanket .bg-black overrides.
+   ========================================================================== */
+
+/* 1. Root document, body & shell containers: transparent so fixed #spotiz-ambient-backdrop (-1) is visible */
+html,
+html body,
+html body[class],
+html body #root,
+html body #root [data-ambient-shell="true"],
+html body #root [data-ambient-sidebar-wrap="true"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* 1b. Desktop left sidebar glass panels */
+html body #root [data-ambient-sidebar="true"] {
+  background: var(--ambient-glass-bg) !important;
+  background-color: var(--ambient-glass-bg) !important;
+  background-image: none !important;
+}
+
+/* 2. Main scrollable feed wrapper */
+html body #root main[data-ambient-main="true"] {
+  background: var(--ambient-glass-bg) !important;
+  background-color: var(--ambient-glass-bg) !important;
+  background-image: none !important;
+}
+
+/* 3. Sticky top navigation / filter bar inside main */
+html body #root main [data-ambient-topnav="true"] {
+  background: var(--ambient-glass-bg) !important;
+  background-color: var(--ambient-glass-bg) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 4. Content sections & Bento containers inside main */
+html body #root main section[data-ambient-section="true"] {
+  background: rgba(18, 18, 18, 0.38) !important;
+  background-color: rgba(18, 18, 18, 0.38) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 1.25rem !important;
+  padding: 1rem !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28) !important;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  html body #root main section[data-ambient-section="true"] {
+    padding: 1.25rem !important;
+  }
+}
+
+@media (min-width: 768px) {
+  html body #root main section[data-ambient-section="true"] {
+    border-radius: 1.5rem !important;
+    padding: 1.375rem 1.5rem !important;
+  }
+}
+
+html body #root main section[data-ambient-section="true"] > h2,
+html body #root main section[data-ambient-section="true"] > div:first-of-type > h2 {
+  margin-bottom: 0 !important;
+  padding-left: 0 !important;
+}
+
+/* 4b. Library View seamless glass integration (fixes dark half-cut on mobile, tablet & desktop) */
+html body #root #library-view-container {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  min-height: 100% !important;
+  height: 100% !important;
+}
+
+html body #root #library-header,
+html body #root div#library-header,
+html body #root #library-view-container #library-header {
+  background: var(--ambient-glass-bg) !important;
+  background-color: var(--ambient-glass-bg) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html body #root #library-content-area {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* 5. Music & Podcast cards inside main feed */
+html body #root main[data-ambient-main="true"] .liquid-glass-card {
+  background: rgba(18, 18, 18, 0.42) !important;
+  background-color: rgba(18, 18, 18, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 6. Desktop bottom player bar */
+html body #root footer[data-ambient-footer="true"] {
+  background: var(--ambient-glass-bg) !important;
+  background-color: var(--ambient-glass-bg) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 7. Mobile/Tablet bottom navigation dock & floating mini-player capsule */
+html body #root [data-ambient-dock="true"] {
+  background: rgba(18, 18, 18, 0.58) !important;
+  background-color: rgba(18, 18, 18, 0.58) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+}
+
+html body #root [data-ambient-miniplayer="true"] {
+  background: rgba(18, 18, 18, 0.55) !important;
+  background-color: rgba(18, 18, 18, 0.55) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+}
+
+/* 8. Desktop right Now Playing panel */
+html body #root aside[data-ambient-right-panel="true"] {
+  background: var(--ambient-glass-bg) !important;
+  background-color: var(--ambient-glass-bg) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+}
+
+html body #root aside [data-ambient-right-overlay="true"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* 9. Full-screen Now Playing player (matched strictly via data-ambient-fullscreen) */
+html body #root [data-ambient-fullscreen="true"] {
+  background: radial-gradient(120% 65% at 50% 0%, var(--c1) 0%, transparent 70%),
+    linear-gradient(180deg, var(--c1) 0%, var(--c2) 45%, var(--c3) 100%) !important;
+  background-color: var(--c3) !important;
+}
+
+html body #root [data-ambient-fullscreen="true"] #canvas-background-container {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html body #root [data-ambient-fullscreen="true"] #canvas-artwork-fallback,
+html body #root [data-ambient-fullscreen="true"] #canvas-artwork-fallback > div {
+  opacity: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html body #root [data-ambient-fullscreen="true"] #canvas-background-container:has(#canvas-artwork-fallback) #canvas-gradient-overlay,
+html body #root [data-ambient-fullscreen="true"] #canvas-background-container:has(video.opacity-0) #canvas-gradient-overlay {
+  opacity: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html body #root [data-ambient-fullscreen-bg="true"] {
+  opacity: 0.22 !important;
+}
+
+/* 10. Mobile GPU optimization: reduce backdrop blur radius on <= 768px viewports */
+@media (max-width: 768px) {
+  html body #root main [data-ambient-topnav="true"],
+  html body #root #library-header,
+  html body #root footer[data-ambient-footer="true"],
+  html body #root [data-ambient-dock="true"],
+  html body #root [data-ambient-miniplayer="true"],
+  html body #root aside[data-ambient-right-panel="true"] {
+    -webkit-backdrop-filter: blur(2px) !important;
+    backdrop-filter: blur(2px) !important;
+  }
+}
+
+/* 11. Solid Surface Shield for Modals, Dialogs & Dropdown Menus
+   Uses background-color with !important ONLY — never forces opacity */
+html body [role="dialog"],
+html body [role="menu"],
+html body #create-action-menu-card,
+html body #spotiz-reset-guest-modal > div:not(.backdrop-blur-sm),
+html body #headphonix-update-modal-backdrop > div {
+  background-color: #181818 !important;
+}

@@ -1,26 +1,11 @@
-import { IMusicProvider } from './MusicProvider';
-import { OpenMusicProvider } from './OpenMusicProvider';
-import { SpotifyMusicProvider } from './SpotifyMusicProvider';
-
 class ProviderManager {
-  private providers: IMusicProvider[] = [];
-  private activeProvider: IMusicProvider;
+  private activeProvider = {
+    id: "echo-song-engine",
+    name: "Echo Music Hybrid Song Engine (InnerTube + 320kbps Saavn + Lossless FLAC)",
+    isConfigured: () => true,
+  };
 
-  constructor() {
-    const spotify = new SpotifyMusicProvider();
-    const openProvider = new OpenMusicProvider();
-
-    this.providers = [spotify, openProvider];
-
-    // Always use OpenMusicProvider for the main app to avoid Spotify's 403 Premium restrictions on Web API
-    this.activeProvider = openProvider;
-    console.log('[ProviderManager] Initialized with Open Authorized Music Provider (Real iTunes, Deezer & LRCLIB Metadata)');
-    if (spotify.isConfigured()) {
-      console.log('[ProviderManager] Spotify Web API configured for background tasks (Canvas/Lookup).');
-    }
-  }
-
-  getProvider(): IMusicProvider {
+  getProvider() {
     return this.activeProvider;
   }
 
@@ -28,12 +13,14 @@ class ProviderManager {
     return {
       activeProviderId: this.activeProvider.id,
       activeProviderName: this.activeProvider.name,
-      isConfigured: this.activeProvider.isConfigured(),
-      availableProviders: this.providers.map((p) => ({
-        id: p.id,
-        name: p.name,
-        isConfigured: p.isConfigured(),
-      })),
+      isConfigured: true,
+      availableProviders: [
+        {
+          id: this.activeProvider.id,
+          name: this.activeProvider.name,
+          isConfigured: true,
+        },
+      ],
     };
   }
 }

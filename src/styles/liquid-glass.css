@@ -4,15 +4,11 @@
   --glass-bg-base: #0a0a0f;
   --glass-surface: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-accent: #0cf197;
+  --glass-accent: #ffffff;
 }
 
-body, 
-[class*="bg-neutral-950"],
-[class*="bg-[#121212]"],
-[class*="bg-black"] {
-  background: linear-gradient(135deg, #0f111a 0%, #050508 100%) !important;
-  background-attachment: fixed !important;
+body {
+  background-color: #0e0e0e;
 }
 
 /* 1. TYPOGRAPHY SCALING (Fixing the oversized text issue) */
@@ -362,7 +358,7 @@ div#library-header,
 
 /* On mobile screens, hide secondary utility buttons in mini player to leave maximum room for music name and artist */
 @media (max-width: 640px) {
-  .liquid-glass-capsule div[title="Spotiz Connect"],
+  .liquid-glass-capsule div[title="HeadPhonix Connect"],
   .liquid-glass-capsule button[title*="Ambient Mode"] {
     display: none !important;
   }
@@ -447,35 +443,45 @@ div#library-header,
   white-space: nowrap !important;
 }
 
-/* 6. RESPONSIVE GRIDS & CARDS */
+/* 6. RESPONSIVE GRIDS & CARDS - ULTRA-SMOOTH GPU-ACCELERATED HOVER */
 .aspect-square {
   border-radius: 12px !important;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.3) !important;
-  border: 1px solid rgba(255, 255, 255, 0.03) !important;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  transform: translateZ(0);
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease !important;
 }
 
-/* Refined Premium Desktop Hover for Music Cards (Only on hover-capable pointer devices) */
+/* Snappy, Butter-Smooth Artwork Zoom on Desktop & Tablet with ZERO Delay */
 @media (hover: hover) and (pointer: fine) {
   .group:hover .aspect-square,
   a:hover .aspect-square,
   button:hover .aspect-square {
-    transform: translateY(-3px) !important;
-    box-shadow: 0 18px 36px -4px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
+    transform: translateY(-2px) translateZ(0) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
   }
 
-  /* Subtle artwork micro-depth without expanding container box */
-  .group:hover .aspect-square img,
-  a:hover .aspect-square img,
-  button:hover .aspect-square img {
-    transform: scale(1.025) !important;
-  }
-
+  /* Instantaneous, fluid image scaling with zero lag on mouseenter and mouseleave */
+  .aspect-square img,
   .group .aspect-square img,
   a .aspect-square img,
-  button .aspect-square img {
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  button .aspect-square img,
+  [class*="aspect-square"] img {
+    transform: scale(1) translateZ(0) !important;
+    will-change: transform !important;
+    -webkit-backface-visibility: hidden !important;
+    backface-visibility: hidden !important;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .group:hover .aspect-square img,
+  a:hover .aspect-square img,
+  button:hover .aspect-square img,
+  .group:hover [class*="aspect-square"] img {
+    transform: scale(1.04) translateZ(0) !important;
   }
 
   /* Soft directional specular lighting sheen */
@@ -489,10 +495,10 @@ div#library-header,
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 50%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 50%);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.2s ease;
     z-index: 2;
   }
 
@@ -504,10 +510,12 @@ div#library-header,
 
   /* Smooth play button affordance */
   .group:hover button[class*="bg-emerald-500"],
-  .group:hover button[class*="bg-green-500"] {
-    transform: scale(1.05) !important;
-    box-shadow: 0 8px 24px rgba(30, 215, 96, 0.45) !important;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease !important;
+  .group:hover button[class*="bg-green-500"],
+  .group:hover button[class*="from-white"] {
+    transform: scale(1.05) translateZ(0) !important;
+    box-shadow: 0 6px 18px rgba(255, 255, 255, 0.28) !important;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    will-change: transform !important;
   }
 }
 
@@ -534,16 +542,15 @@ aside {
 }
 
 /* 8. BUTTONS & ACCENTS */
-.bg-\[\#1DB954\], 
-.bg-\[\#1ed760\], 
-.bg-emerald-500,
-.text-emerald-500 {
-  background-color: var(--glass-accent) !important;
+.bg-\[\#1DB954\],
+.bg-\[\#1ed760\],
+.bg-emerald-500 {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 55%, #d4d4d8 100%) !important;
   color: #000 !important;
 }
 .text-emerald-500 {
   background-color: transparent !important;
-  color: var(--glass-accent) !important;
+  color: #ffffff !important;
 }
 
 /* 9. CIRCULAR LOADING SPINNERS */
@@ -583,32 +590,29 @@ div.animate-spin {
   aspect-ratio: 1 / 1;
 }
 
-/* 10. BENTO BOX UI (Desktop Only) */
+/* 10. BENTO BOX UI (Desktop Only) - GPU ACCELERATED SMOOTH SCROLLING */
 @media (min-width: 768px) {
-  /* Apply Bento aesthetics to the main view sections */
+  /* Apply Bento aesthetics to the main view sections with 0 scroll latency */
   #root main section,
   #root .flex-1.overflow-y-auto > section,
   #root .flex-1.overflow-y-auto > div > section,
   #root .main-view-container section {
-    background: rgba(255, 255, 255, 0.015) !important;
-    border: 1px solid rgba(255, 255, 255, 0.04) !important;
+    background: rgba(18, 20, 26, 0.55) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
     border-radius: 24px !important;
     padding: 24px 28px !important;
     margin-bottom: 28px !important;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2) !important;
-    backdrop-filter: blur(24px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-    transition: background 0.4s ease, border-color 0.4s ease, transform 0.4s ease !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+    will-change: auto !important;
     position: relative;
     overflow: hidden;
   }
   
-  /* Subtle glass sheen on section hover */
+  /* Subtle glass sheen on section hover without expensive transitions */
   #root main section:hover,
   #root .flex-1.overflow-y-auto > section:hover,
   #root .flex-1.overflow-y-auto > div > section:hover {
-    background: rgba(255, 255, 255, 0.025) !important;
-    border-color: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
   }
   
   /* Ensure proper spacing for the header titles inside the Bento boxes */
@@ -634,4 +638,728 @@ div.animate-spin {
   }
 }
 
+/* ==========================================================================
+   GLOBAL HEADPHONIX SHARP LOGO HELPER CLASS
+   Enforces crisp-edges and removes all blur-related filters across browsers
+   ========================================================================== */
+.spotiz-logo-sharp,
+img.spotiz-logo-sharp,
+svg.spotiz-logo-sharp,
+[class*="spotiz-logo-sharp"] {
+  image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: crisp-edges !important;
+  image-rendering: pixelated !important;
+  image-rendering: crisp-edges !important;
+  -webkit-filter: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+
+
+
+/* ==========================================================================
+   GLOBAL HEADPHONIX PREMIUM HEADPHONE SHARP HELPER CLASS
+   Enforces 100% sharpness, removes all blur, backdrop-filter, opacity reduction,
+   and distortion from the headphone icon and its parent containers.
+   ========================================================================== */
+.spotiz-headphone-sharp,
+img.spotiz-headphone-sharp,
+div.spotiz-headphone-sharp,
+[class*="spotiz-headphone-sharp"] {
+  image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: crisp-edges !important;
+  -webkit-filter: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  opacity: 1 !important;
+  isolation: isolate !important;
+  transform: none !important;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+}
+
+/* ==========================================================================
+   ULTRA-SMOOTH PERFORMANCE & 60FPS SCROLLING OVERRIDES
+   Eliminates backdrop blur overhead on repetitive cards & ensures zero-lag zoom
+   ========================================================================== */
+
+/* 1. Global buttery smooth scrolling pipeline */
+html, body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Main vertical scroll containers */
+main,
+.overflow-y-auto,
+[class*="overflow-y-auto"] {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y !important;
+  overscroll-behavior-y: auto !important;
+}
+
+/* Horizontal card carousels - NEVER block vertical page scroll! */
+.overflow-x-auto,
+[class*="overflow-x-auto"],
+[class*="overflow-x-scroll"],
+.snap-x {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: auto !important;
+  overscroll-behavior-y: auto !important;
+  touch-action: pan-x pan-y !important;
+}
+
+/* All cards, artwork, and horizontal items must allow vertical thumb scrolling (pan-y) */
+.liquid-glass-card,
+[class*="liquid-glass-card"],
+.aspect-square,
+[class*="aspect-square"],
+.group,
+.snap-start,
+[class*="snap-start"],
+#spotiz-mobile-hero-root,
+#spotiz-mobile-hero-root * {
+  touch-action: pan-x pan-y !important;
+  overscroll-behavior-y: auto !important;
+}
+
+/* Prevent native browser image dragging that halts vertical page scrolling */
+img {
+  -webkit-user-drag: none !important;
+  user-drag: none !important;
+}
+
+.liquid-glass-card img,
+[class*="liquid-glass-card"] img,
+.aspect-square img,
+[class*="aspect-square"] img,
+.group img,
+[class*="group"] img {
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+  user-drag: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* 2. Optimized Liquid Glass Cards - removes 28px backdrop blur calculation and disables layer thrashing */
+.liquid-glass-card,
+[class*="liquid-glass-card"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: linear-gradient(145deg, rgba(30, 32, 42, 0.72) 0%, rgba(16, 17, 24, 0.88) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  will-change: auto !important;
+  animation: none !important;
+  transition: border-color 0.2s ease !important;
+}
+
+.liquid-glass-card:hover,
+[class*="liquid-glass-card"]:hover {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.liquid-glass-browse-card {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: #14151c !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  will-change: auto !important;
+  animation: none !important;
+  transition: border-color 0.2s ease !important;
+}
+
+/* 3. Universal Snappy Thumbnail Hover Zoom (Desktop & Tablet) - Zero Delay */
+@media (hover: hover) and (pointer: fine) {
+  .group [class*="aspect-square"] img,
+  .group .aspect-square img,
+  [class*="aspect-square"] img,
+  img[class*="group-hover:scale"] {
+    transform: scale(1) translateZ(0) !important;
+    will-change: transform !important;
+    -webkit-backface-visibility: hidden !important;
+    backface-visibility: hidden !important;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .group:hover [class*="aspect-square"] img,
+  .group:hover .aspect-square img,
+  .group:hover img[class*="group-hover:scale"] {
+    transform: scale(1.045) translateZ(0) !important;
+  }
+}
+
+/* 4. Complete suppression of legacy bottom-right prompts */
+[class*="bottom-[100px]"][class*="right-4"],
+[class*="bottom-20"][class*="right-4"],
+#headphonix-legacy-sw-prompt {
+  display: none !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* 5. Complete viewport & side-scroll freeze while update/reset modal is open */
+html.headphonix-modal-locked,
+body.headphonix-modal-locked,
+body.headphonix-modal-locked main,
+body.headphonix-modal-locked #root,
+body.headphonix-modal-locked [class*="overflow-y-auto"],
+body.headphonix-modal-locked [class*="overflow-y-scroll"],
+body.headphonix-modal-locked [class*="overflow-x-auto"],
+body.headphonix-modal-locked [class*="overflow-x-scroll"] {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  overscroll-behavior-y: none !important;
+  overscroll-behavior-x: none !important;
+  touch-action: none !important;
+  user-select: none !important;
+}
+
+/* Ensure update modal is always rock-solid centered and interactive */
+#headphonix-update-modal-backdrop,
+#headphonix-update-modal-backdrop *,
+#spotiz-reset-guest-modal,
+#spotiz-reset-guest-modal * {
+  pointer-events: auto !important;
+}
+
+/* ==========================================================================
+   6. ULTRA-SMOOTH IN & OUT SECTION TRANSITIONS (60/120 FPS ZERO JANK)
+   ========================================================================== */
+@keyframes hpViewSmoothIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hpSectionEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Universal 60fps smooth spring-eased fade & slide for all page/section switches */
+main.hp-page-transition-active > div:not(.hidden),
+main > div:not(.hidden),
+main > div[id*="profile"],
+.hp-section-enter,
+#profile-view-container,
+#settings-view-container,
+[class*="settings-container"],
+[class*="library-container"] {
+  animation: hpViewSmoothIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  will-change: transform, opacity !important;
+  transform: translateZ(0);
+}
+
+/* Smooth transition for internal section tab changes, filter pills, and card grid/list layout resizing */
+main section,
+.liquid-glass-card,
+.liquid-glass-capsule,
+aside.profile-drawer-aside {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dynamic ambient glow styling for profile header card */
+#profile-header-card {
+  position: relative !important;
+  overflow: hidden !important;
+  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease !important;
+  will-change: auto !important;
+  transform: translateZ(0);
+}
+
+#profile-card-ambient-glow {
+  transform: translateZ(0);
+  filter: blur(48px);
+  -webkit-filter: blur(48px);
+  will-change: opacity, transform;
+}
+
+/* Smooth, instant, GPU-accelerated popup & options modals */
+[role="dialog"],
+[id*="modal"],
+.fixed.inset-0 {
+  transform: translateZ(0);
+  will-change: auto;
+}
+
+/* Three-dot buttons and menu items instant tactile response */
+button[title*="More"],
+button[aria-label*="More"],
+[role="menuitem"],
+[role="button"] {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  cursor: pointer;
+}
+
+/* Re-ensure loading spinners always spin freely */
+.animate-spin,
+svg.animate-spin,
+[class*="animate-spin"],
+.loading-spinner {
+  animation: spin 0.85s linear infinite !important;
+}
+
+/* GUARANTEE: Never animate cards or sections when scrolling down or up */
+main section,
+.liquid-glass-card,
+.aspect-square,
+.group,
+main [class*="space-y-1"] > div,
+main [class*="space-y-2"] > div,
+main [class*="space-y-4"] > div,
+main [class*="grid"] > div {
+  will-change: auto !important;
+}
+
+/* Super-fluid 120FPS native scroll optimization for song rows and cards */
+main [class*="space-y-1"] > div,
+main [class*="space-y-2"] > div {
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56px;
+}
+
+/* Silky smooth momentum physics for vertical and horizontal scrolling */
+main {
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+  overscroll-behavior-y: contain !important;
+}
+
+.overflow-x-auto,
+[class*="overflow-x-auto"] {
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x pan-y !important;
+  contain: layout style;
+}
+
+/* Instant touch responsiveness without 300ms mobile tap-delay */
+.liquid-glass-dock,
+.liquid-glass-dock button,
+.liquid-glass-active-input,
+input[type="text"],
+button[role="tab"],
+nav button,
+aside button {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Prevent GPU backdrop filter thrashing on bottom dock during navigation */
+.liquid-glass-dock {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
+  will-change: transform, opacity !important;
+  transform: translateZ(0) !important;
+}
+
+/* Instant tactile response on search trigger bar */
+.group[class*="cursor-pointer"] {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+
+
+/* Left sidebar removal requested by user; right-side now playing player aside remains fully active */
+aside.liquid-glass-sidebar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  max-width: 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  opacity: 0 !important;
+}
+
+aside.profile-drawer-aside {
+  display: flex !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* ==========================================================================
+   PREMIUM GLASSMORPHISM NAVIGATION DOCK (MOBILE & DESKTOP)
+   ========================================================================== */
+.liquid-glass-dock {
+  background: rgba(15, 17, 24, 0.72) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+@media (min-width: 768px) {
+  .liquid-glass-dock {
+    background: rgba(20, 22, 32, 0.68) !important;
+    backdrop-filter: blur(32px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2) !important;
+  }
+}
+
+/* Glass active indicator pill behind active tab */
+.liquid-glass-dock button > div[class*="bg-white/10"] {
+  background: rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Crisp rendering rule for logo images everywhere */
+.spotiz-logo-sharp,
+.spotiz-headphone-sharp,
+img[src*="headphone-logo"],
+img[src*="spotiz-premium-headphone"],
+img[src*="app-logo"],
+img[src*="logo.png"] {
+  image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: crisp-edges !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  transform: translateZ(0) !important;
+}
+
+/* ==========================================================================
+   EXACT MINI PLAYER VISUAL RESTORATION (MATCHING REFERENCE SCREENSHOT)
+   ========================================================================== */
+
+/* Mobile Mini Player Floating Card Wrapper */
+.md\:hidden.fixed.z-40.pointer-events-none[style*="bottom"] {
+  bottom: calc(4.15rem + env(safe-area-inset-bottom, 0px) + 8px) !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+  z-index: 45 !important;
+}
+
+/* Floating Card Container - Premium Liquid Glassmorphism */
+.liquid-glass-capsule {
+  background: radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 65%), linear-gradient(180deg, rgba(24, 28, 38, 0.88) 0%, rgba(14, 16, 22, 0.90) 100%) !important;
+  backdrop-filter: blur(32px) saturate(190%) contrast(105%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(190%) contrast(105%) !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 16px 36px -2px rgba(0, 0, 0, 0.7), 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.35) !important;
+  padding: 8px 12px 14px 8px !important;
+  min-height: 58px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+/* Subtle Progress Bar along the top edge */
+.liquid-glass-capsule .absolute.top-0.left-0.right-0.h-1 {
+  height: 2px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.liquid-glass-capsule .absolute.top-0.left-0.right-0.h-1 > div {
+  background: linear-gradient(90deg, #ffffff 0%, #d4d4d8 100%) !important;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Artwork with rounded-lg shape */
+.liquid-glass-capsule [class*="aspect-square"] {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4) !important;
+}
+
+.liquid-glass-capsule [class*="aspect-square"] img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+/* Song Title & Artist text hierarchy */
+.liquid-glass-capsule h4 {
+  font-size: 0.875rem !important; /* 14px bold */
+  font-weight: 700 !important;
+  line-height: 1.25rem !important;
+  color: #ffffff !important;
+  letter-spacing: -0.01em !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.liquid-glass-capsule p {
+  font-size: 0.75rem !important; /* 12px secondary */
+  font-weight: 400 !important;
+  line-height: 1rem !important;
+  color: #a3a3a3 !important;
+  margin-top: 2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Equalizer Bars matching green Spotify/HeadPhonix style */
+.liquid-glass-capsule .eq-playing {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 2px !important;
+  height: 12px !important;
+  margin-left: 6px !important;
+}
+
+.liquid-glass-capsule .eq-bar {
+  width: 2.5px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 100%) !important;
+  border-radius: 1px !important;
+}
+
+/* Right side action icons matching reference */
+.liquid-glass-capsule .flex-shrink-0.pr-1 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding-right: 2px !important;
+}
+
+.liquid-glass-capsule .flex-shrink-0.pr-1 button,
+.liquid-glass-capsule .flex-shrink-0.pr-1 div {
+  color: #e5e5e5 !important;
+  padding: 4px !important;
+}
+
+.liquid-glass-capsule .flex-shrink-0.pr-1 svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* Play/Pause Button */
+.liquid-glass-capsule button[title*="Play"],
+.liquid-glass-capsule button[title*="Pause"] {
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px !important;
+}
+
+.liquid-glass-capsule button[title*="Play"] svg,
+.liquid-glass-capsule button[title*="Pause"] svg {
+  width: 24px !important;
+  height: 24px !important;
+  fill: #ffffff !important;
+}
+
+/* ==========================================================================
+   MINI PLAYER EMBEDDED SEEKBAR - CLEAN NON-CONFLICTING STYLES
+   ========================================================================== */
+.liquid-glass-capsule {
+  position: relative !important;
+  padding-bottom: 14px !important;
+  overflow: visible !important;
+}
+
+.mini-player-seekbar-container {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 12px !important;
+  right: 12px !important;
+  height: 12px !important;
+  z-index: 50 !important;
+  touch-action: none !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.mini-player-track-bg {
+  position: relative !important;
+  width: 100% !important;
+  height: 3px !important;
+  border-radius: 9999px !important;
+  background-color: rgba(255, 255, 255, 0.25) !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.mini-player-played-line {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  height: 100% !important;
+  border-radius: 9999px !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.6) !important;
+  pointer-events: none !important;
+}
+
+.mini-player-thumb-dot {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 9999px !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.8), 0 0 2px rgba(255, 255, 255, 0.9) !important;
+  pointer-events: none !important;
+  z-index: 55 !important;
+}
+
+/* ==========================================================================
+   SEARCH RESULTS & MOBILE NAVIGATION POLISH FIX
+   ========================================================================== */
+html, body {
+  background-color: #0e0e0e;
+  color-scheme: dark !important;
+}
+#root, #enhancers-root, .main-view-container {
+  background-color: transparent !important;
+  background: transparent !important;
+  color-scheme: dark !important;
+}
+
+/* Ensure mobile bottom navigation dock solid dark glass background with no light artifacts */
+.liquid-glass-dock {
+  background: #12141c !important;
+  background-color: #12141c !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+@media (min-width: 768px) {
+  .liquid-glass-dock {
+    background: rgba(20, 22, 32, 0.92) !important;
+    background-color: rgba(20, 22, 32, 0.92) !important;
+    backdrop-filter: blur(32px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+}
+
+/* Ensure search results content flows smoothly without bottom clipping */
+main:has([class*="min-h-"]) {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ==========================================================================
+   ULTRA-SMOOTH 120FPS GPU HOVER & INTERACTION ENGINE
+   ========================================================================== */
+@keyframes spotizFastFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fadeIn {
+  animation: spotizFastFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Ultra-Smooth Cards (Home, Search, Browse, Library, Artist, Album) */
+.spotiz-ultra-card,
+main [class*="grid"] > .group,
+main .overflow-x-auto > .group {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotiz-ultra-card:hover,
+  main [class*="grid"] > .group:hover,
+  main .overflow-x-auto > .group:hover {
+    transform: translate3d(0, -3px, 0) scale(1.015) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .spotiz-ultra-card:active,
+  main [class*="grid"] > .group:active,
+  main .overflow-x-auto > .group:active {
+    transform: translate3d(0, -1px, 0) scale(0.99) !important;
+    transition-duration: 0.08s !important;
+  }
+}
+
+/* Ultra-Smooth Song & Track Rows (Search Results, Playlists, Albums, Artist Top Tracks) */
+.spotiz-ultra-row,
+main .space-y-1 > .group,
+main .space-y-1\.5 > .group,
+main .divide-y > .group {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  border: 1px solid transparent;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotiz-ultra-row:hover,
+  main .space-y-1 > .group:hover,
+  main .space-y-1\.5 > .group:hover,
+  main .divide-y > .group:hover {
+    background-color: rgba(255, 255, 255, 0.075) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    transform: translate3d(3px, 0, 0) !important;
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 255, 255, 0.06) !important;
+  }
+
+  .spotiz-ultra-row:active,
+  main .space-y-1 > .group:active,
+  main .space-y-1\.5 > .group:active,
+  main .divide-y > .group:active {
+    transform: translate3d(1px, 0, 0) scale(0.995) !important;
+    background-color: rgba(255, 255, 255, 0.11) !important;
+    transition-duration: 0.06s !important;
+  }
+}
 

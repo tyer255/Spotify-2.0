@@ -1,149 +1,217 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Spotiz</title>
-    <meta name="description" content="A high-fidelity Progressive Web App (PWA) music streaming application with offline caching, installable home-screen experience, custom acoustic soundwave emblem logo, real audio playback, synchronized lyrics, global search, and personalized playlists." />
-    <meta http-equiv="Permissions-Policy" content="mediasession=(self)" />
-    
-    <!-- PWA & Mobile Web App Meta Tags -->
+    <title>Headphonix AI Studio – Hi-Fi Music Streaming &amp; Web Audio Player</title>
+    <meta name="application-name" content="Headphonix AI Studio" />
+    <meta name="apple-mobile-web-app-title" content="Headphonix AI Studio" />
+    <meta name="description" content="Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio at https://headphonix.ai.studio." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://headphonix.ai.studio/" />
+    <meta name="theme-color" content="#121212" />
+    <link rel="preconnect" href="https://aac.saavncdn.com" crossorigin />
+    <link rel="dns-prefetch" href="https://aac.saavncdn.com" />
+    <link rel="preconnect" href="https://tracks.monochrome.st" crossorigin />
+    <link rel="dns-prefetch" href="https://tracks.monochrome.st" />
+    <link rel="preconnect" href="https://c.saavncdn.com" crossorigin />
+    <link rel="dns-prefetch" href="https://c.saavncdn.com" />
+    <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
+    <link rel="dns-prefetch" href="https://i.ytimg.com" />
+
+    <!-- Google Search & Browser Favicons (48x48, 96x96, 192x192, 512x512, 1024x1024 square PNGs) -->
+    <link rel="icon" type="image/png" sizes="1024x1024" href="/spotiz-premium-headphone-1024.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/spotiz-premium-headphone-512.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.json" />
-    
-    <!-- Android System Bar Styling (Status Bar & Navigation Bar Black Blending) -->
-    <meta name="theme-color" content="#000000" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#000000" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
-    <meta name="color-scheme" content="dark" />
-    
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <meta name="apple-mobile-web-app-title" content="Spotiz" />
-    <meta name="application-name" content="Spotiz" />
-    <meta name="msapplication-TileColor" content="#000000" />
+    <link rel="manifest" href="/manifest.webmanifest" />
 
-    <!-- Open Graph & Social -->
-    <meta property="og:title" content="Spotiz" />
-    <meta property="og:description" content="A high-fidelity Progressive Web App (PWA) music streaming application with offline caching, installable home-screen experience, custom acoustic soundwave emblem logo, real audio playback, synchronized lyrics, global search, and personalized playlists." />
+    <!-- Open Graph Metadata -->
+    <meta property="og:site_name" content="Headphonix AI Studio" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/pwa-512x512.png" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Spotiz" />
-    <meta name="twitter:image" content="/pwa-512x512.png" />
-    <script type="module" src="/src/main.tsx"></script>
-  <link rel="manifest" href="/manifest.webmanifest">
-  <style>
-    /* Global Performance Optimizations for Low-End Devices */
-    * {
-      text-rendering: optimizeSpeed !important;
-    }
-    body {
-      overscroll-behavior-y: none;
-    }
-    /* Containment hints to reduce DOM reflow costs */
-    #root {
-      contain: layout paint;
-    }
-    /* Crisp, Ultra High-Definition Artwork & Thumbnails with Hardware Accelerated Transitions */
-    #fullscreen-artwork-container {
-      will-change: transform, opacity;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-      transform-style: preserve-3d;
-    }
-    #fullscreen-artwork-container img {
-      image-rendering: -webkit-optimize-contrast;
-      display: block;
-    }
-    @keyframes audioPulseWave {
-      0%, 100% { transform: scaleY(0.4); opacity: 0.5; }
-      50% { transform: scaleY(1.1); opacity: 1; }
-    }
-    .audio-pulse-bar {
-      animation: audioPulseWave 1s ease-in-out infinite;
-      transform-origin: bottom;
-    }
-    #canvas-artwork-fallback,
-    #canvas-artwork-fallback div {
-      filter: none !important;
-      -webkit-filter: none !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-    /* Flawless, Perfectly Centered Circular Loading Spinners */
-    @keyframes spin {
-      0% {
-        transform: rotate(0deg);
-      }
-      100% {
-        transform: rotate(360deg);
-      }
-    }
+    <meta property="og:url" content="https://headphonix.ai.studio/" />
+    <meta property="og:title" content="Headphonix AI Studio – Hi-Fi Music Streaming &amp; Web Audio Player" />
+    <meta property="og:description" content="Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio at https://headphonix.ai.studio." />
+    <meta property="og:image" content="https://headphonix.ai.studio/spotiz-premium-headphone-512.png" />
+    <meta property="og:image:secure_url" content="https://headphonix.ai.studio/spotiz-premium-headphone-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Headphonix AI Studio Official Headphone Logo" />
 
-    @keyframes spotizSmoothSpin {
-      0% {
-        transform: rotate(0deg);
-      }
-      100% {
-        transform: rotate(360deg);
-      }
-    }
+    <!-- Twitter Card Metadata -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@HeadphonixAI" />
+    <meta name="twitter:title" content="Headphonix AI Studio – Hi-Fi Music Streaming &amp; Web Audio Player" />
+    <meta name="twitter:description" content="Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio at https://headphonix.ai.studio." />
+    <meta name="twitter:image" content="https://headphonix.ai.studio/spotiz-premium-headphone-512.png" />
+    <meta name="twitter:image:alt" content="Headphonix AI Studio Official Headphone Logo" />
 
-    .animate-spin,
-    svg.animate-spin,
-    [class*="animate-spin"],
-    .loading-spinner {
-      animation: spin 0.85s linear infinite !important;
-      transform-origin: 50% 50% !important;
-      -webkit-transform-origin: 50% 50% !important;
-      transform-box: fill-box !important;
-      will-change: transform;
-      flex-shrink: 0 !important;
-      filter: none !important;
-      -webkit-filter: none !important;
-    }
-
-    svg.animate-spin,
-    svg[class*="animate-spin"] {
-      display: inline-block;
-      vertical-align: middle;
-      transform-origin: 50% 50% !important;
-      -webkit-transform-origin: 50% 50% !important;
-      transform-box: fill-box !important;
-    }
-
-    div.animate-spin {
-      box-sizing: border-box;
-      border-radius: 9999px !important;
-      aspect-ratio: 1 / 1;
-    }
-  </style>
-</head>
-  <body class="bg-black text-white selection:bg-emerald-500 selection:text-black">
-    <div id="root">
-      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;width:100vw;background-color:#0a0a0a;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;">
-        <div style="position:relative;width:64px;height:64px;margin-bottom:24px;">
-          <svg viewBox="0 0 24 24" width="64" height="64" fill="#1DB954">
-            <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.503 17.308c-.216.353-.674.468-1.027.252-2.812-1.718-6.352-2.107-10.522-1.155-.404.092-.806-.157-.899-.561-.092-.404.157-.806.561-.899 4.568-1.044 8.487-.601 11.635 1.336.353.216.468.674.252 1.027zm1.47-3.267c-.272.443-.852.585-1.295.313-3.219-1.979-8.127-2.551-11.935-1.394-.499.152-1.028-.133-1.18-.632-.152-.499.133-1.028.632-1.18 4.357-1.322 9.773-.687 13.465 1.598.443.272.585.852.313 1.295zm.126-3.41c-3.86-2.292-10.231-2.503-13.918-1.383-.593.18-1.222-.154-1.402-.747-.18-.593.154-1.222.747-1.402 4.238-1.286 11.278-1.042 15.728 1.597.534.317.708 1.008.391 1.542-.317.534-1.008.708-1.546.393z"/>
-          </svg>
-        </div>
-        <div style="width:140px;height:4px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
-          <div style="width:40%;height:100%;background:#1DB954;border-radius:999px;animation:spotizLoader 1.2s infinite ease-in-out;"></div>
-        </div>
-        <style>
-          @keyframes spotizLoader {
-            0% { transform: translateX(-100%); width: 30%; }
-            50% { transform: translateX(100%); width: 60%; }
-            100% { transform: translateX(300%); width: 30%; }
+    <!-- Schema.org JSON-LD Structured Data (WebSite, Organization, WebApplication) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://headphonix.ai.studio/#website",
+          "name": "Headphonix AI Studio",
+          "alternateName": ["Headphonix", "HeadPhonix AI Studio"],
+          "url": "https://headphonix.ai.studio/",
+          "publisher": {
+            "@id": "https://headphonix.ai.studio/#organization"
+          },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://headphonix.ai.studio/?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
           }
-        </style>
-      </div>
-    </div>
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://headphonix.ai.studio/#organization",
+          "name": "Headphonix AI Studio",
+          "url": "https://headphonix.ai.studio/",
+          "logo": {
+            "@type": "ImageObject",
+            "@id": "https://headphonix.ai.studio/#logo",
+            "url": "https://headphonix.ai.studio/spotiz-premium-headphone-512.png",
+            "contentUrl": "https://headphonix.ai.studio/spotiz-premium-headphone-512.png",
+            "width": 512,
+            "height": 512,
+            "caption": "Headphonix AI Studio"
+          },
+          "image": {
+            "@id": "https://headphonix.ai.studio/#logo"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://headphonix.ai.studio/#webapp",
+          "name": "Headphonix AI Studio",
+          "url": "https://headphonix.ai.studio/",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "All",
+          "browserRequirements": "Requires JavaScript and HTML5 Audio",
+          "description": "Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio.",
+          "image": "https://headphonix.ai.studio/spotiz-premium-headphone-512.png",
+          "publisher": {
+            "@id": "https://headphonix.ai.studio/#organization"
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        }
+      ]
+    }
+    </script>
+    <style id="spotiz-lyrics-system-styles">
+/* ==========================================================================
+   SPOTIZ Hi-Fi Synchronized Lyrics Animation & Karaoke Highlighting System
+   ========================================================================== */
+
+/* Container & Mask */
+#lyrics-container,
+.lyrics-container,
+.lyrics-mask {
+  scroll-behavior: smooth !important;
+  -webkit-overflow-scrolling: touch !important;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 5%,
+    rgba(0, 0, 0, 0.85) 12%,
+    #000000 22%,
+    #000000 75%,
+    rgba(0, 0, 0, 0.85) 85%,
+    rgba(0, 0, 0, 0.25) 93%,
+    transparent 100%
+  ) !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 5%,
+    rgba(0, 0, 0, 0.85) 12%,
+    #000000 22%,
+    #000000 75%,
+    rgba(0, 0, 0, 0.85) 85%,
+    rgba(0, 0, 0, 0.25) 93%,
+    transparent 100%
+  ) !important;
+}
+
+/* Inactive (Past and Future) Lyrics Lines */
+.lyric-line,
+#lyrics-container .lyric-line,
+div[id^="lyric-"] {
+  color: rgba(255, 255, 255, 0.32) !important;
+  opacity: 0.35 !important;
+  filter: blur(0.4px) !important;
+  transform: scale(0.96) translateZ(0) !important;
+  transform-origin: left center !important;
+  transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  padding: 12px 0 !important;
+  line-height: 1.35 !important;
+  user-select: none !important;
+  will-change: transform, opacity, color, filter !important;
+  cursor: pointer !important;
+}
+
+/* Interactive Hover on Inactive Lines */
+.lyric-line:not(.active):hover,
+#lyrics-container .lyric-line:not(.active):hover,
+div[id^="lyric-"]:not(.active):hover {
+  opacity: 0.75 !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  filter: blur(0px) !important;
+  transform: scale(0.98) translateZ(0) !important;
+}
+
+/* Active Karaoke Highlighted Line */
+.lyric-line.active,
+#lyrics-container .lyric-line.active,
+div[id^="lyric-"].active {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  filter: blur(0px) !important;
+  transform: scale(1.06) translateZ(0) !important;
+  transform-origin: left center !important;
+  font-weight: 800 !important;
+  text-shadow: 0 0 28px rgba(255, 255, 255, 0.65), 0 2px 10px rgba(0, 0, 0, 0.75) !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Ambient Mode Lyrics Sync */
+[data-lyric-index] {
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+
+/* Hide scrollbar cleanly */
+.no-scrollbar::-webkit-scrollbar,
+#lyrics-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar,
+#lyrics-container {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+    </style>
+  </head>
+  <body class="bg-[#121212] text-white overflow-hidden select-none antialiased">
+    <div id="root"></div>
+    <div id="enhancers-root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

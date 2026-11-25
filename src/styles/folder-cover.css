@@ -1,0 +1,493 @@
+.folder-cover {
+  --fc-fw: min(84vw, 340px);
+  position: relative;
+  width: 100%;
+  height: calc(var(--fc-fw) * 1.44);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  perspective: 1200px;
+  touch-action: pan-y;
+  overflow-x: clip;
+  overflow-y: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.folder-cover .fc-scene-assembly {
+  position: relative;
+  width: var(--fc-fw);
+  height: calc(var(--fc-fw) * 0.66);
+  font-size: calc(var(--fc-fw) / 32);
+  margin-top: 0;
+  margin-bottom: calc(var(--fc-fw) * 0.17);
+  transform-style: preserve-3d;
+  pointer-events: auto;
+  cursor: grab;
+  will-change: transform;
+}
+
+.folder-cover .fc-card {
+  --fc-x: 0;
+  --fc-y: 0;
+  --fc-r: 0;
+  --fc-z: 0;
+  --fc-cw: 0.6;
+  --fc-ch: 0.8;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--fc-fw) * var(--fc-cw) * 0.78);
+  height: calc(var(--fc-fw) * var(--fc-ch) * 0.78);
+  transform:
+    translate3d(-50%, -50%, calc(var(--fc-fw) * var(--fc-z)))
+    translate(calc(var(--fc-fw) * var(--fc-x)), calc(var(--fc-fw) * var(--fc-y)))
+    rotate(calc(var(--fc-r) * 1deg));
+  border-radius: calc(var(--fc-fw) * 0.02);
+  overflow: hidden;
+  box-shadow: 0 1em 2.2em rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  will-change: translate, rotate;
+  pointer-events: none;
+}
+
+.folder-cover .fc-card-5 {
+  --fc-cw: 0.50;
+  --fc-ch: 0.70;
+  --fc-x: -0.10;
+  --fc-y: -0.12;
+  --fc-r: -3;
+  --fc-z: 0.010;
+  background: linear-gradient(160deg, #f2f9ff 0%, #c4e0ff 55%, #8fbcff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.folder-cover .fc-card-4 {
+  --fc-cw: 0.50;
+  --fc-ch: 0.64;
+  --fc-x: 0.295;
+  --fc-y: -0.03;
+  --fc-r: 8;
+  --fc-z: 0.040;
+  background: linear-gradient(155deg, #fbfdff 0%, #d3e5ff 50%, #9cc3ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.folder-cover .fc-card-1 {
+  --fc-cw: 0.71;
+  --fc-ch: 1.05;
+  --fc-x: 0;
+  --fc-y: -0.40;
+  --fc-r: 0;
+  --fc-z: 0.030;
+  background: linear-gradient(160deg, #f5faff 0%, #cfe4ff 55%, #93beff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+}
+
+.folder-cover .fc-card-3 {
+  --fc-cw: 0.66;
+  --fc-ch: 0.80;
+  --fc-x: 0.06;
+  --fc-y: -0.13;
+  --fc-r: 1;
+  --fc-z: 0.050;
+  background: linear-gradient(160deg, #eef6ff 0%, #c7dfff 55%, #8bb8ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+}
+
+.folder-cover .fc-card-2 {
+  --fc-cw: 0.56;
+  --fc-ch: 0.66;
+  --fc-x: -0.24;
+  --fc-y: -0.03;
+  --fc-r: -11.5;
+  --fc-z: 0.070;
+  background: linear-gradient(160deg, #f6faff 0%, #cfe3ff 52%, #86b4ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0.8em 0.8em 2em rgba(0, 0, 0, 0.45);
+}
+
+.folder-cover .fc-card-has-art {
+  background: #0e1424;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.folder-cover .fc-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.folder-cover .fc-card-label {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0.48em 0.62em 1.05em;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 22, 0.78) 0%,
+    rgba(6, 10, 22, 0.34) 58%,
+    rgba(6, 10, 22, 0) 100%
+  );
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 0.74em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.folder-cover .fc-folder-back {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #3a7bff 0%, #1450f0 45%, #0a35c4 100%);
+  border: 1px solid rgba(147, 190, 255, 0.65);
+  border-radius: calc(var(--fc-fw) * 0.05);
+  border-top-left-radius: 0;
+  box-shadow:
+    0 0 calc(var(--fc-fw) * 0.12) rgba(30, 100, 255, 0.55),
+    0 30px 60px rgba(0, 0, 0, 0.85);
+  transform: translateZ(0);
+}
+
+.folder-cover .fc-folder-back .fc-tab {
+  position: absolute;
+  top: calc(var(--fc-fw) * -0.08 + 1px);
+  left: -1px;
+  width: 18%;
+  height: calc(var(--fc-fw) * 0.08);
+  background: linear-gradient(180deg, #5b95ff, #3a7bff);
+  border-top: 1px solid rgba(190, 215, 255, 0.8);
+  border-left: 1px solid rgba(147, 190, 255, 0.65);
+  border-radius: calc(var(--fc-fw) * 0.035) 0 0 0;
+  clip-path: polygon(0 0, 78% 0, 100% 100%, 0 100%);
+  box-sizing: border-box;
+}
+
+.folder-cover .fc-folder-front {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 82%;
+  transform-origin: 50% 100%;
+  border-radius: calc(var(--fc-fw) * 0.05);
+  background:
+    radial-gradient(110% 80% at 15% 5%, rgba(185, 220, 255, 0.36) 0%, rgba(185, 220, 255, 0) 58%),
+    linear-gradient(155deg, rgba(130, 180, 255, 0.68) 0%, rgba(35, 105, 255, 0.82) 40%, rgba(10, 60, 235, 0.92) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+  border-left: 1px solid rgba(255, 255, 255, 0.55);
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 2px 2px 7px rgba(255, 255, 255, 0.36),
+    inset -3px -5px 12px rgba(0, 25, 170, 0.5),
+    inset 0 0 calc(var(--fc-fw) * 0.08) rgba(255, 255, 255, 0.14),
+    0 0 calc(var(--fc-fw) * 0.14) rgba(30, 100, 255, 0.65),
+    0 20px 40px rgba(0, 0, 0, 0.6);
+  transform: translateZ(calc(var(--fc-fw) * 0.10)) scale(0.96);
+  overflow: hidden;
+  will-change: translate, rotate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.35em 1.55em;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.folder-cover .fc-folder-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 38% 26% at 16% 12%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 60% 18% at 70% 100%, rgba(150, 200, 255, 0.35), rgba(150, 200, 255, 0) 70%),
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) 14%,
+      rgba(255, 255, 255, 0.26) 30%,
+      rgba(255, 255, 255, 0.05) 40%,
+      rgba(255, 255, 255, 0) 52%
+    );
+  background-size: 100% 100%, 100% 100%, 220% 100%;
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0, calc(50% + var(--fc-sx, 0) * 1px) 0;
+  pointer-events: none;
+}
+
+.folder-cover .fc-folder-front::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(160, 200, 255, 0.8), transparent);
+  pointer-events: none;
+}
+
+.folder-cover .fc-front-meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.folder-cover .fc-front-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.55em;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 10px rgba(4, 18, 82, 0.55);
+}
+
+.folder-cover .fc-front-duration {
+  margin: 0;
+  color: rgba(226, 238, 255, 0.72);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.88em;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.folder-cover .fc-floor-glow {
+  position: absolute;
+  left: 2%;
+  width: 96%;
+  top: 100%;
+  height: calc(var(--fc-fw) * 0.14);
+  margin-top: calc(var(--fc-fw) * 0.025);
+  border-radius: 0 0 calc(var(--fc-fw) * 0.06) calc(var(--fc-fw) * 0.06);
+  background: linear-gradient(to bottom, rgba(50, 125, 255, 0.75), rgba(40, 115, 255, 0.2) 55%, rgba(40, 115, 255, 0));
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.folder-cover .fc-floor-glow::after {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: -10%;
+  height: 60%;
+  background: radial-gradient(ellipse at center, rgba(30, 100, 255, 0.5), rgba(30, 100, 255, 0) 70%);
+  filter: blur(10px);
+}
+
+/* ==========================================================================
+   MINI 3D GLASS FOLDER THUMBNAIL (Your Library List & Grid Cards)
+   Pure CSS, zero backdrop-filter, zero rAF overhead.
+   ========================================================================== */
+.fc-thumb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(
+    115% 85% at 50% 82%,
+    rgba(42, 98, 232, 0.36) 0%,
+    rgba(16, 41, 110, 0.24) 55%,
+    #0e1320 100%
+  );
+  user-select: none;
+  pointer-events: none;
+}
+
+.fc-thumb-scene {
+  position: relative;
+  width: 78%;
+  height: 52%;
+  margin-bottom: 9%;
+}
+
+.fc-thumb-glow {
+  position: absolute;
+  left: 4%;
+  width: 92%;
+  top: 96%;
+  height: 22%;
+  border-radius: 0 0 12% 12%;
+  background: linear-gradient(
+    to bottom,
+    rgba(50, 125, 255, 0.72),
+    rgba(40, 115, 255, 0.18) 60%,
+    rgba(40, 115, 255, 0)
+  );
+  filter: blur(3px);
+}
+
+.fc-thumb-back {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #3a7bff 0%, #1450f0 45%, #0a35c4 100%);
+  border: 1px solid rgba(147, 190, 255, 0.65);
+  border-radius: 7%;
+  border-top-left-radius: 0;
+  box-shadow:
+    0 0 10px rgba(30, 100, 255, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.7);
+}
+
+.fc-thumb-tab {
+  position: absolute;
+  top: -12%;
+  left: -1px;
+  width: 22%;
+  height: 13%;
+  background: linear-gradient(180deg, #5b95ff, #3a7bff);
+  border-top: 1px solid rgba(190, 215, 255, 0.8);
+  border-left: 1px solid rgba(147, 190, 255, 0.65);
+  border-radius: 25% 0 0 0;
+  clip-path: polygon(0 0, 76% 0, 100% 100%, 0 100%);
+}
+
+.fc-thumb-card {
+  position: absolute;
+  border-radius: 6%;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  box-sizing: border-box;
+}
+
+.fc-thumb-card-5 {
+  left: 16%;
+  bottom: 24%;
+  width: 38%;
+  height: 82%;
+  transform: rotate(-4deg);
+  background: linear-gradient(160deg, #f2f9ff 0%, #c4e0ff 55%, #8fbcff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  z-index: 1;
+}
+
+.fc-thumb-card-4 {
+  left: 55%;
+  bottom: 18%;
+  width: 39%;
+  height: 76%;
+  transform: rotate(8deg);
+  background: linear-gradient(155deg, #fbfdff 0%, #d3e5ff 50%, #9cc3ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  z-index: 2;
+}
+
+.fc-thumb-card-1 {
+  left: 23%;
+  bottom: 28%;
+  width: 54%;
+  height: 112%;
+  transform: rotate(0deg);
+  background: linear-gradient(160deg, #f5faff 0%, #cfe4ff 55%, #93beff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  z-index: 3;
+}
+
+.fc-thumb-card-3 {
+  left: 34%;
+  bottom: 20%;
+  width: 50%;
+  height: 92%;
+  transform: rotate(2deg);
+  background: linear-gradient(160deg, #eef6ff 0%, #c7dfff 55%, #8bb8ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  z-index: 4;
+}
+
+.fc-thumb-card-2 {
+  left: 6%;
+  bottom: 18%;
+  width: 43%;
+  height: 78%;
+  transform: rotate(-11.5deg);
+  background: linear-gradient(160deg, #f6faff 0%, #cfe3ff 52%, #86b4ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  z-index: 5;
+}
+
+.fc-thumb-card-has-art {
+  background: #0e1424;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.fc-thumb-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fc-thumb-front {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 78%;
+  border-radius: 8%;
+  background:
+    radial-gradient(110% 80% at 15% 5%, rgba(185, 220, 255, 0.36) 0%, rgba(185, 220, 255, 0) 58%),
+    linear-gradient(155deg, rgba(130, 180, 255, 0.66) 0%, rgba(35, 105, 255, 0.82) 42%, rgba(10, 60, 235, 0.92) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset -2px -3px 6px rgba(0, 25, 170, 0.48),
+    0 2px 8px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  z-index: 6;
+}
+
+.fc-thumb-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 30% at 16% 12%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) 14%,
+      rgba(255, 255, 255, 0.24) 30%,
+      rgba(255, 255, 255, 0.04) 40%,
+      rgba(255, 255, 255, 0) 52%
+    );
+}
+
+.fc-thumb-front::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(160, 200, 255, 0.8), transparent);
+}
+

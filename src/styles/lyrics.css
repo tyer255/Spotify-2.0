@@ -1,0 +1,111 @@
+/* ==========================================================================
+   SPOTIZ Hi-Fi Synchronized Lyrics Animation & Karaoke Highlighting System
+   ========================================================================== */
+
+/* Container & Mask */
+#lyrics-container,
+.lyrics-container,
+.lyrics-mask {
+  scroll-behavior: smooth !important;
+  -webkit-overflow-scrolling: touch !important;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 5%,
+    rgba(0, 0, 0, 0.85) 12%,
+    #000000 22%,
+    #000000 75%,
+    rgba(0, 0, 0, 0.85) 85%,
+    rgba(0, 0, 0, 0.25) 93%,
+    transparent 100%
+  ) !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 5%,
+    rgba(0, 0, 0, 0.85) 12%,
+    #000000 22%,
+    #000000 75%,
+    rgba(0, 0, 0, 0.85) 85%,
+    rgba(0, 0, 0, 0.25) 93%,
+    transparent 100%
+  ) !important;
+}
+
+/* Inactive (Past and Future) Synced Lyrics Lines */
+.lyric-line:not(.lyric-line-plain):not(.active),
+#lyrics-container[data-synced="true"] .lyric-line:not(.active),
+#lyrics-container:not([data-synced="false"]) div[id^="lyric-"]:not(.lyric-line-plain):not(.active) {
+  color: rgba(255, 255, 255, 0.35) !important;
+  opacity: 0.42 !important;
+  filter: none !important;
+  transform: scale(0.98) translateZ(0) !important;
+  transform-origin: left center !important;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.28s ease !important;
+  padding: 10px 0 !important;
+  line-height: 1.35 !important;
+  user-select: none !important;
+  will-change: transform, opacity, color !important;
+  cursor: pointer !important;
+}
+
+/* Interactive Hover on Inactive Synced Lines */
+.lyric-line:not(.lyric-line-plain):not(.active):hover,
+#lyrics-container[data-synced="true"] .lyric-line:not(.active):hover,
+#lyrics-container:not([data-synced="false"]) div[id^="lyric-"]:not(.lyric-line-plain):not(.active):hover {
+  opacity: 0.82 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  filter: none !important;
+  transform: scale(0.995) translateZ(0) !important;
+}
+
+/* Active Karaoke Highlighted Line */
+.lyric-line.active,
+#lyrics-container .lyric-line.active,
+#lyrics-container[data-synced="true"] .lyric-line.active,
+#lyrics-container:not([data-synced="false"]) div[id^="lyric-"].lyric-line.active,
+#lyrics-container div[id^="lyric-"].active,
+div[id^="lyric-"].active {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: scale(1.04) translateZ(0) !important;
+  transform-origin: left center !important;
+  font-weight: 800 !important;
+  text-shadow: 0 4px 24px rgba(255, 255, 255, 0.35), 0 2px 12px rgba(0, 0, 0, 0.65) !important;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease, text-shadow 0.32s ease !important;
+  padding: 10px 0 !important;
+  line-height: 1.35 !important;
+}
+
+/* Static Verified Plain Lyrics (Unsynced) */
+.lyric-line-plain:not(.active),
+#lyrics-container[data-synced="false"] .lyric-line:not(.active),
+#lyrics-container[data-synced="false"] div[id^="lyric-"]:not(.active) {
+  color: rgba(255, 255, 255, 0.92) !important;
+  opacity: 0.94 !important;
+  filter: none !important;
+  transform: none !important;
+  padding: 8px 0 !important;
+  line-height: 1.45 !important;
+  cursor: default !important;
+  user-select: text !important;
+}
+
+/* Ambient Mode Lyrics Sync */
+[data-lyric-index] {
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+
+/* Hide scrollbar cleanly */
+.no-scrollbar::-webkit-scrollbar,
+#lyrics-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar,
+#lyrics-container {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
