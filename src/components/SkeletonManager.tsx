@@ -237,7 +237,7 @@ var SkeletonManager = () => {
     };
     const isExcludedPlayerElement = (el4) => {
       if (!el4 || typeof el4.closest !== "function") return true;
-      if (el4.closest('button, [role="button"], .mini-player, [data-player], [data-podcast-ui], #spotiz-native-podcasts-container, #spotiz-podcast-page-host, #spotiz-right-panel-media-host, #spotiz-right-panel-podcast-extras-host, #spotiz-fullscreen-media-host, #spotiz-fullscreen-podcast-extras-host, aside, nav, header, footer, [class*="player"], [id*="player"], [id*="fullscreen"], [id*="canvas"], [aria-label*="Play"], [aria-label*="Pause"], [title*="Play"], [title*="Pause"], [data-track-id]')) {
+      if (el4.closest('button, [role="button"], .mini-player, [data-player], [data-podcast-ui], [data-audiobook-ui], #spotiz-native-podcasts-container, #spotiz-native-audiobooks-container, #spotiz-podcast-page-host, #spotiz-right-panel-media-host, #spotiz-right-panel-podcast-extras-host, #spotiz-fullscreen-media-host, #spotiz-fullscreen-podcast-extras-host, aside, nav, header, footer, [class*="player"], [id*="player"], [id*="fullscreen"], [id*="canvas"], [aria-label*="Play"], [aria-label*="Pause"], [title*="Play"], [title*="Pause"], [data-track-id]')) {
         return true;
       }
       return false;

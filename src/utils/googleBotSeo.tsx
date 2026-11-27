@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 
-const GOOGLE_BOT_UA_RE =
-  /googlebot|google-inspectiontool|googleother|adsbot-google|mediapartners-google|apis-google|storebot-google|google-read-aloud|duplexweb-google/i;
+const SEARCH_CRAWLER_UA_RE =
+  /googlebot|google-inspectiontool|googleother|adsbot-google|mediapartners-google|apis-google|storebot-google|google-read-aloud|duplexweb-google|bingbot|adidxbot|bingpreview|msnbot|duckduckbot|duckduckgo|bravebot|applebot|slurp|yandexbot|baiduspider|ecosia|qwantify|seznambot|ia_archiver|facebot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot/i;
 
 export function isGoogleBotClient(): boolean {
   if (typeof window === "undefined") return false;
   if ((window as any).__HEADPHONIX_IS_GOOGLEBOT__ === true) return true;
   const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
-  return GOOGLE_BOT_UA_RE.test(ua);
+  return SEARCH_CRAWLER_UA_RE.test(ua);
 }
 
 const INFO_PAGE_SLUGS = new Set([
@@ -117,14 +117,14 @@ interface CrawlLinkItem {
 }
 
 const STATIC_CRAWL_PAGES: CrawlLinkItem[] = [
-  { href: "/", label: "Headphonix Home" },
-  { href: "/search", label: "Search Music & Artists" },
-  { href: "/podcasts", label: "Podcasts & Video Episodes" },
-  { href: "/radio", label: "Live Music Radio Stations" },
-  { href: "/library", label: "Your Music Library" },
-  { href: "/about", label: "About HeadPhonix" },
-  { href: "/support", label: "Features & Audio Engine" },
-  { href: "/get-app", label: "HeadPhonix PWA & Mobile App" },
+  { href: "/", label: "Headphonix – Official Free Music & Song App" },
+  { href: "/search", label: "Search Songs, Artists & Albums on Headphonix Music" },
+  { href: "/podcasts", label: "Headphonix Podcasts & Video Episodes" },
+  { href: "/radio", label: "Headphonix Live Music Radio Stations" },
+  { href: "/library", label: "Your Headphonix Music Library & Playlists" },
+  { href: "/about", label: "About Headphonix Music & Song App" },
+  { href: "/support", label: "Headphonix Features & Phonic Studio Audio DSP" },
+  { href: "/get-app", label: "Install Headphonix Music & Song App (PWA)" },
   { href: "/terms", label: "Terms of Use" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/copyright", label: "Copyright & Takedown Policy" },
@@ -250,8 +250,14 @@ export const GoogleBotCrawlDirectory: React.FC = () => {
       className="w-full max-w-6xl mx-auto px-6 py-8 border-t border-white/10 text-neutral-300 text-xs space-y-4"
     >
       <div>
+        <h1 className="text-base font-bold text-white mb-1">
+          Headphonix – Free Music &amp; Song App | Ad-Free Hi-Fi Music Player
+        </h1>
+        <p className="text-xs text-neutral-400 mb-3">
+          Headphonix (Headphonix Music) is an ad-free music and song streaming app with 320kbps Hi-Fi audio, real-time synced lyrics, Ambient StandBy Mode, Spotify/Apple Music/YouTube playlist importer, Phonic Studio 10-band EQ, and podcasts.
+        </p>
         <h2 className="text-sm font-bold text-white mb-2">
-          Headphonix AI Studio – Pages &amp; Sections
+          Headphonix Music &amp; Song App – Official Pages &amp; Sections
         </h2>
         <ul className="flex flex-wrap gap-x-4 gap-y-2">
           {STATIC_CRAWL_PAGES.map((item) => (

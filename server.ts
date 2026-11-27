@@ -43,6 +43,17 @@ import {
   extractAmbientColorFromUrl,
   NEUTRAL_DARK_PALETTE,
 } from "./server/services/ambientColorService.ts";
+import {
+  getSpotifyAudiobooksDiscoveryFeed,
+  searchSpotifyAudiobooks,
+  getSpotifyAudiobookById,
+  getSpotifyAudiobookChapters,
+  resolveSpotifyAudiobookStream,
+  resolveDubbedPodcastEpisode,
+  getAudiobookStreamUpstreamUrl,
+  sanitizeAudiobookId,
+  sanitizeDubLang,
+} from "./server/services/spotifyAudiobookService.ts";
 
 const ambientColorLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -504,6 +515,203 @@ app.get("/api/episodes/:id/resolve", async (req, res) => {
   } catch (err) {
     console.error("[Podcasts] /api/episodes/:id/resolve error:", err);
     return sendError(res, "RESOLVE_FAILED", "Failed to resolve episode streams", 500);
+  }
+});
+
+app.get("/api/episodes/:id/dub", async (req, res) => {
+  try {
+    const validId = sanitizeAudiobookId(req.params.id);
+    if (!validId) {
+      return sendError(res, "INVALID_EPISODE_ID", "Invalid Spotify episode identifier", 400);
+    }
+    const lang = sanitizeDubLang(req.query.lang);
+    if (lang === "original") {
+      return sendSuccess(res, null);
+    }
+    const title = String(req.query.title || "").trim().slice(0, 180);
+    const show = String(req.query.show || "").trim().slice(0, 120);
+    if (!title) {
+      return sendSuccess(res, null);
+    }
+    const dubbed = await resolveDubbedPodcastEpisode(validId, title, show, lang);
+    return sendSuccess(res, dubbed);
+  } catch (err) {
+    console.error("[Podcasts] /api/episodes/:id/dub error:", err);
+    return sendError(res, "EPISODE_DUB_FAILED", "Failed to resolve episode dub", 500);
+  }
+});
+
+// Spotify Audiobooks API (Live Pathfinder catalog + safe server-side audio stream resolver)
+app.get("/api/audiobooks/discover", async (_req, res) => {
+  try {
+    const feed = await getSpotifyAudiobooksDiscoveryFeed();
+    return sendSuccess(res, feed);
+  } catch (err) {
+    console.error("[Audiobooks] /api/audiobooks/discover error:", err);
+    return sendError(res, "AUDIOBOOK_DISCOVER_FAILED", "Failed to load Spotify Audiobooks", 500);
+  }
+});
+
+app.get("/api/audiobooks/search", async (req, res) => {
+  try {
+    const q = String(req.query.q || "").trim().slice(0, 150);
+    const limit = Math.min(40, Math.max(1, parseInt(String(req.query.limit || "24"), 10) || 24));
+    const offset = Math.min(200, Math.max(0, parseInt(String(req.query.offset || "0"), 10) || 0));
+    if (!q) {
+      return sendSuccess(res, { audiobooks: [], totalCount: 0 });
+    }
+    const results = await searchSpotifyAudiobooks(q, limit, offset);
+    return sendSuccess(res, results);
+  } catch (err) {
+    console.error("[Audiobooks] /api/audiobooks/search error:", err);
+    return sendError(res, "AUDIOBOOK_SEARCH_FAILED", "Failed to search Spotify Audiobooks", 500);
+  }
+});
+
+app.get("/api/audiobooks/:id/chapters", async (req, res) => {
+  try {
+    const validId = sanitizeAudiobookId(req.params.id);
+    if (!validId) {
+      return sendError(res, "INVALID_AUDIOBOOK_ID", "Invalid Spotify audiobook identifier", 400);
+    }
+    const limit = Math.min(100, Math.max(1, parseInt(String(req.query.limit || "100"), 10) || 100));
+    const offset = Math.min(500, Math.max(0, parseInt(String(req.query.offset || "0"), 10) || 0));
+    const chaptersData = await getSpotifyAudiobookChapters(validId, limit, offset);
+    return sendSuccess(res, chaptersData);
+  } catch (err) {
+    console.error("[Audiobooks] /api/audiobooks/:id/chapters error:", err);
+    return sendError(res, "AUDIOBOOK_CHAPTERS_FAILED", "Failed to fetch Spotify audiobook chapters", 500);
+  }
+});
+
+app.get("/api/audiobooks/:id/resolve", async (req, res) => {
+  try {
+    const validId = sanitizeAudiobookId(req.params.id);
+    if (!validId) {
+      return sendError(res, "INVALID_AUDIOBOOK_ID", "Invalid Spotify audiobook identifier", 400);
+    }
+    const titleHint = String(req.query.title || "").trim().slice(0, 200);
+    const authorHint = String(req.query.author || "").trim().slice(0, 150);
+    const durationHint = Math.max(0, Math.min(360000, parseInt(String(req.query.duration || "0"), 10) || 0));
+    const lang = sanitizeDubLang(req.query.lang);
+
+    const resolved = await resolveSpotifyAudiobookStream(validId, {
+      title: titleHint || undefined,
+      author: authorHint || undefined,
+      duration: durationHint || undefined,
+      lang,
+    });
+    if (!resolved) {
+      return sendError(res, "AUDIOBOOK_STREAM_UNAVAILABLE", "No playable stream available for this audiobook", 404);
+    }
+    return sendSuccess(res, resolved);
+  } catch (err) {
+    console.error("[Audiobooks] /api/audiobooks/:id/resolve error:", err);
+    return sendError(res, "AUDIOBOOK_RESOLVE_FAILED", "Failed to resolve audiobook stream", 500);
+  }
+});
+
+app.get("/api/audiobooks/:id/stream", async (req, res) => {
+  try {
+    const validId = sanitizeAudiobookId(req.params.id);
+    if (!validId) {
+      return sendError(res, "INVALID_AUDIOBOOK_ID", "Invalid Spotify audiobook identifier", 400);
+    }
+    const mode = req.query.mode === "sample" ? "sample" : "full";
+    const chapterIndex = Math.max(0, Math.min(100, parseInt(String(req.query.ch || "0"), 10) || 0));
+
+    const upstreamUrl = await getAudiobookStreamUpstreamUrl(validId, mode, chapterIndex);
+    if (!upstreamUrl) {
+      return sendError(res, "AUDIOBOOK_STREAM_NOT_FOUND", "Audiobook stream unavailable", 404);
+    }
+
+    const fetchHeaders: Record<string, string> = {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      Accept: "*/*",
+    };
+    if (req.headers.range) {
+      fetchHeaders["Range"] = String(req.headers.range);
+    }
+
+    const abortCtrl = new AbortController();
+    req.on("close", () => {
+      try {
+        abortCtrl.abort();
+      } catch {}
+    });
+
+    let upstreamRes = await fetch(upstreamUrl, {
+      headers: fetchHeaders,
+      redirect: "follow",
+      signal: abortCtrl.signal,
+    });
+
+    if (!upstreamRes.ok && upstreamRes.status !== 206 && mode === "full") {
+      const sampleFallback = await getAudiobookStreamUpstreamUrl(validId, "sample", 0);
+      if (sampleFallback && sampleFallback !== upstreamUrl) {
+        upstreamRes = await fetch(sampleFallback, {
+          headers: fetchHeaders,
+          redirect: "follow",
+          signal: abortCtrl.signal,
+        });
+      }
+    }
+
+    if (!upstreamRes.ok && upstreamRes.status !== 206) {
+      return sendError(res, "UPSTREAM_STREAM_ERROR", "Upstream audiobook stream failed", 502);
+    }
+
+    res.status(upstreamRes.status);
+    for (const h of ["content-type", "content-length", "content-range", "accept-ranges", "cache-control"]) {
+      const val = upstreamRes.headers.get(h);
+      if (val) res.setHeader(h, val);
+    }
+    if (!upstreamRes.headers.get("content-type")) {
+      res.setHeader("Content-Type", "audio/mpeg");
+    }
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+
+    if (upstreamRes.body && typeof (upstreamRes.body as any).pipe === "function") {
+      const s = upstreamRes.body as any;
+      s.on?.("error", () => {});
+      s.pipe(res);
+    } else if (upstreamRes.body && typeof Readable.fromWeb === "function") {
+      const nodeStream = Readable.fromWeb(upstreamRes.body as any);
+      nodeStream.on("error", () => {});
+      req.on("close", () => {
+        try {
+          nodeStream.destroy();
+        } catch {}
+      });
+      nodeStream.pipe(res);
+    } else {
+      const buf = await upstreamRes.arrayBuffer();
+      res.send(Buffer.from(buf));
+    }
+  } catch (err: any) {
+    if (err?.name === "AbortError" || req.aborted) return;
+    console.error("[Audiobooks] /api/audiobooks/:id/stream error:", err);
+    if (!res.headersSent) {
+      return sendError(res, "AUDIOBOOK_STREAM_FAILED", "Failed to stream audiobook", 500);
+    }
+  }
+});
+
+app.get("/api/audiobooks/:id", async (req, res) => {
+  try {
+    const validId = sanitizeAudiobookId(req.params.id);
+    if (!validId) {
+      return sendError(res, "INVALID_AUDIOBOOK_ID", "Invalid Spotify audiobook identifier", 400);
+    }
+    const audiobook = await getSpotifyAudiobookById(validId);
+    if (!audiobook) {
+      return sendError(res, "AUDIOBOOK_NOT_FOUND", "Spotify audiobook not found", 404);
+    }
+    return sendSuccess(res, audiobook);
+  } catch (err) {
+    console.error("[Audiobooks] /api/audiobooks/:id error:", err);
+    return sendError(res, "AUDIOBOOK_FETCH_FAILED", "Failed to fetch Spotify audiobook", 500);
   }
 });
 

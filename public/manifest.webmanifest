@@ -1,7 +1,7 @@
 {
-  "name": "Headphonix AI Studio",
+  "name": "Headphonix – Free Music & Song App",
   "short_name": "Headphonix",
-  "description": "Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio at https://headphonix.ai.studio.",
+  "description": "Headphonix is an ad-free music and song app to stream high-fidelity songs, synced lyrics, playlists, and podcasts online for free on Headphonix Music.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

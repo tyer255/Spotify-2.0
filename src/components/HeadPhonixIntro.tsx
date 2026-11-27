@@ -3,6 +3,12 @@ import { LiquidGlassLogo, type LiquidGlassLogoHandle } from "./liquid-glass-logo
 import { prewarmLiquidGlassLogo } from "./liquid-glass-logo-renderer.ts";
 import { isGoogleBotClient } from "../utils/googleBotSeo.tsx";
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import { HeadPhonixOnboarding } from "./HeadPhonixOnboarding";
+import {
+  isOnboardingCompleted,
+  ONBOARDING_COMPLETED_KEY,
+  safeStorageRemove,
+} from "../utils/onboardingPersonalizer";
 import "../styles/headphonix-intro.css";
 
 const PATH = {
@@ -72,11 +78,11 @@ function makeKeyframes(direction: number, name: string, path: typeof PATH) {
 const STREAM_KEYFRAMES_CSS =
   makeKeyframes(1, "stream-right", PATH) + makeKeyframes(-1, "stream-left", PATH);
 
-type StepState = "idle" | "animating_logo" | "completed";
+type StepState = "idle" | "animating_logo" | "onboarding" | "completed";
 
 export const HeadPhonixIntro: React.FC = () => {
   const [step, setStep] = useState<StepState>(() =>
-    isGoogleBotClient() ? "completed" : "idle"
+    isGoogleBotClient() || isOnboardingCompleted() ? "completed" : "idle"
   );
   const [paused, setPaused] = useState<boolean>(false);
   const [isFadingOut, setIsFadingOut] = useState<boolean>(false);
@@ -88,7 +94,7 @@ export const HeadPhonixIntro: React.FC = () => {
 
   // Inject 3D keyframes and defer non-critical background prewarming to idle time
   useEffect(() => {
-    if (isCompleted) return;
+    if (isCompleted || step === "onboarding") return;
 
     const styleId = "headphonix-dynamic-3d-styles";
     let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
@@ -102,8 +108,8 @@ export const HeadPhonixIntro: React.FC = () => {
     let cancelled = false;
     const scheduleIdle =
       typeof window.requestIdleCallback === "function"
-        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 500 })
-        : (cb: () => void) => window.setTimeout(cb, 180);
+        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 900 })
+        : (cb: () => void) => window.setTimeout(cb, 420);
 
     const idleHandle = scheduleIdle(() => {
       if (cancelled) return;
@@ -123,16 +129,6 @@ export const HeadPhonixIntro: React.FC = () => {
         speed: 1.35,
         maxDpr: 1,
       });
-
-      const allImages = [...RIGHT_IMAGES, ...LEFT_IMAGES];
-      allImages.forEach((item, idx) => {
-        window.setTimeout(() => {
-          if (cancelled) return;
-          const img = new Image();
-          img.decoding = "async";
-          img.src = item.src;
-        }, idx * 25);
-      });
     });
 
     return () => {
@@ -150,12 +146,13 @@ export const HeadPhonixIntro: React.FC = () => {
         existingStyle.parentNode.removeChild(existingStyle);
       }
     };
-  }, [isCompleted]);
+  }, [isCompleted, step]);
 
   // Handle replay intro custom event
   useEffect(() => {
     const handleReplay = () => {
-      localStorage.removeItem("headphonix_onboarded");
+      safeStorageRemove("headphonix_onboarded");
+      safeStorageRemove(ONBOARDING_COMPLETED_KEY);
       if (timerRef1.current) clearTimeout(timerRef1.current);
       if (timerRef2.current) clearTimeout(timerRef2.current);
       setIsFadingOut(false);
@@ -200,27 +197,43 @@ export const HeadPhonixIntro: React.FC = () => {
     };
   }, []);
 
-  const finishImmediately = () => {
+  const enterOnboardingStep = () => {
     if (timerRef1.current) clearTimeout(timerRef1.current);
     if (timerRef2.current) clearTimeout(timerRef2.current);
+    setIsFadingOut(false);
+    setStep("onboarding");
+  };
 
-    localStorage.setItem("headphonix_onboarded", "true");
+  const handleOnboardingFinished = () => {
     const rootEl = document.getElementById("root");
     if (rootEl) {
       rootEl.classList.remove("main-app-transitioning", "app-revealed");
       rootEl.classList.add("main-app-completed");
     }
-
     document.body.style.overflow = "";
     document.body.style.overflowY = "auto";
     setIsFadingOut(false);
     setStep("completed");
+    const syncHomeReveal = () => {
+      try {
+        const mainEl = document.querySelector("#root main") as HTMLElement | null;
+        if (mainEl) mainEl.scrollTop = 0;
+        window.dispatchEvent(new CustomEvent("headphonix:intro-completed"));
+        window.dispatchEvent(
+          new CustomEvent("spotiz:view-updated", {
+            detail: (window as any).__spotizCurrentView || { type: "home" },
+          })
+        );
+      } catch {}
+    };
+    syncHomeReveal();
+    requestAnimationFrame(syncHomeReveal);
   };
 
   const handleStartListening = () => {
     if (step !== "idle") return;
 
-    // Transition immediately from 3D corridor to pre-warmed Liquid Glass animation
+    // Transition immediately from 3D corridor to pre-warmed Liquid Glass splash animation
     setPaused(true);
     setStep("animating_logo");
     requestAnimationFrame(() => {
@@ -233,31 +246,24 @@ export const HeadPhonixIntro: React.FC = () => {
       rootEl.classList.add("main-app-transitioning");
     }
 
-    // Step 2: Fast, responsive fade-out into home screen once logo splash settles
+    // Step 2: Fade out splash animation smoothly into Personalized Onboarding
     timerRef1.current = window.setTimeout(() => {
       setIsFadingOut(true);
-      if (rootEl) {
-        rootEl.classList.add("app-revealed");
-      }
     }, 1350);
 
-    // Step 3: Unlock the home screen cleanly without lag
+    // Step 3: Mount Welcome (1).html onboarding (Name Entry -> Welcome -> Artists -> Prepare Home)
     timerRef2.current = window.setTimeout(() => {
-      localStorage.setItem("headphonix_onboarded", "true");
-      if (rootEl) {
-        rootEl.classList.remove("main-app-transitioning", "app-revealed");
-        rootEl.classList.add("main-app-completed");
-      }
-
-      document.body.style.overflow = "";
-      document.body.style.overflowY = "auto";
-      setStep("completed");
+      setStep("onboarding");
       setIsFadingOut(false);
     }, 1750);
   };
 
   if (step === "completed") {
     return null;
+  }
+
+  if (step === "onboarding") {
+    return <HeadPhonixOnboarding onComplete={handleOnboardingFinished} />;
   }
 
   const isAnimatingLogo = step === "animating_logo";
@@ -281,10 +287,10 @@ export const HeadPhonixIntro: React.FC = () => {
               : "scale3d(1, 1, 1) translateZ(0)",
           }}
         >
-          {/* Skip button */}
+          {/* Skip splash animation straight into Name Entry */}
           <button
             type="button"
-            onClick={finishImmediately}
+            onClick={enterOnboardingStep}
             className="absolute top-4 right-4 z-20 px-3.5 py-1.5 rounded-full bg-black/10 hover:bg-black/20 text-neutral-700 text-xs font-semibold backdrop-blur-md transition-all cursor-pointer"
           >
             Skip →
@@ -308,10 +314,10 @@ export const HeadPhonixIntro: React.FC = () => {
               speed={1.35}
               paused={false}
               maxDpr={1}
-              style={{ height: 460, width: "100%" }}
+              style={{ height: "min(440px, 58dvh)", width: "100%" }}
             />
 
-            <div className="text-center -mt-6">
+            <div className="text-center -mt-4 sm:-mt-6">
               <h2 className="text-neutral-900 font-extrabold tracking-[0.25em] text-sm uppercase">
                 HeadPhonix
               </h2>
@@ -325,7 +331,7 @@ export const HeadPhonixIntro: React.FC = () => {
 
       {/* Hero 3D Corridor Shell - only rendered while step === "idle" */}
       {step === "idle" && (
-        <main className="hero-shell" id="hero-shell">
+        <div className="hero-shell" id="hero-shell">
           <div className="stream-viewport" aria-hidden="true">
             <div
               className={`stream-scene ${paused ? "is-paused" : ""}`}
@@ -414,7 +420,7 @@ export const HeadPhonixIntro: React.FC = () => {
               />
             </div>
           </section>
-        </main>
+        </div>
       )}
     </>
   );

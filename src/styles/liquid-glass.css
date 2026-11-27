@@ -41,11 +41,11 @@ main [class*="grid"] [class*="aspect-square"] ~ div {
 }
 
 /* Card Titles (Song/Album/Playlist names) */
-main [class*="grid"] .group h2,
-main [class*="grid"] .group h3,
-main [class*="grid"] .group h4,
-main [class*="grid"] .group h5,
-main [class*="grid"] .group h6,
+main [class*="grid"] .group:not(.spotiz-track-row-card) h2,
+main [class*="grid"] .group:not(.spotiz-track-row-card) h3,
+main [class*="grid"] .group:not(.spotiz-track-row-card) h4,
+main [class*="grid"] .group:not(.spotiz-track-row-card) h5,
+main [class*="grid"] .group:not(.spotiz-track-row-card) h6,
 main [class*="grid"] [class*="aspect-square"] ~ div h2, 
 main [class*="grid"] [class*="aspect-square"] ~ div h3, 
 main [class*="grid"] [class*="aspect-square"] ~ div h4 {
@@ -590,7 +590,7 @@ div.animate-spin {
   aspect-ratio: 1 / 1;
 }
 
-/* 10. BENTO BOX UI (Desktop Only) - GPU ACCELERATED SMOOTH SCROLLING */
+/* 10. BENTO BOX UI (Desktop & Tablet) - GPU ACCELERATED SMOOTH SCROLLING */
 @media (min-width: 768px) {
   /* Apply Bento aesthetics to the main view sections with 0 scroll latency */
   #root main section,
@@ -599,14 +599,28 @@ div.animate-spin {
   #root .main-view-container section {
     background: rgba(18, 20, 26, 0.55) !important;
     border: 1px solid rgba(255, 255, 255, 0.05) !important;
-    border-radius: 24px !important;
-    padding: 24px 28px !important;
-    margin-bottom: 28px !important;
+    border-radius: 20px !important;
+    padding: 16px 18px !important;
+    margin-bottom: 20px !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
     will-change: auto !important;
     position: relative;
     overflow: hidden;
   }
+}
+
+@media (min-width: 1024px) {
+  #root main section,
+  #root .flex-1.overflow-y-auto > section,
+  #root .flex-1.overflow-y-auto > div > section,
+  #root .main-view-container section {
+    border-radius: 24px !important;
+    padding: 24px 28px !important;
+    margin-bottom: 28px !important;
+  }
+}
+
+@media (min-width: 768px) {
   
   /* Subtle glass sheen on section hover without expensive transitions */
   #root main section:hover,
@@ -722,10 +736,14 @@ main,
 [class*="aspect-square"],
 .group,
 .snap-start,
-[class*="snap-start"],
+[class*="snap-start"] {
+  touch-action: pan-x pan-y !important;
+  overscroll-behavior-y: auto !important;
+}
+
 #spotiz-mobile-hero-root,
 #spotiz-mobile-hero-root * {
-  touch-action: pan-x pan-y !important;
+  touch-action: pan-y !important;
   overscroll-behavior-y: auto !important;
 }
 
@@ -872,8 +890,7 @@ main > div[id*="profile"],
 /* Smooth transition for internal section tab changes, filter pills, and card grid/list layout resizing */
 main section,
 .liquid-glass-card,
-.liquid-glass-capsule,
-aside.profile-drawer-aside {
+.liquid-glass-capsule {
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),

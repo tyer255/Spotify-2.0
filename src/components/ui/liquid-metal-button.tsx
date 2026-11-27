@@ -177,9 +177,8 @@ export function LiquidMetalButton({
             width: `${dimensions.width}px`,
             height: `${dimensions.height}px`,
             transformStyle: "preserve-3d",
-            transition:
-              "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease",
-            transform: "none",
+            transition: "width 0.3s ease, height 0.3s ease",
+            transform: "translateZ(0)",
           }}
         >
           <div
@@ -194,8 +193,7 @@ export function LiquidMetalButton({
               justifyContent: "center",
               gap: "6px",
               transformStyle: "preserve-3d",
-              transition:
-                "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease, gap 0.4s ease",
+              transition: "transform 0.2s ease",
               transform: "translateZ(20px)",
               zIndex: 30,
               pointerEvents: "none",
@@ -207,7 +205,6 @@ export function LiquidMetalButton({
                 style={{
                   color: "#d4d4d8",
                   filter: "drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.8))",
-                  transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)",
                   transform: "scale(1)",
                 }}
               />
@@ -220,7 +217,6 @@ export function LiquidMetalButton({
                   fontWeight: 600,
                   textShadow:
                     "0px 1px 2px rgba(0, 0, 0, 0.9), 0px 0px 8px rgba(255, 255, 255, 0.12)",
-                  transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)",
                   transform: "scale(1)",
                   whiteSpace: "nowrap",
                   letterSpacing: "0.02em",
@@ -239,8 +235,7 @@ export function LiquidMetalButton({
               width: `${dimensions.width}px`,
               height: `${dimensions.height}px`,
               transformStyle: "preserve-3d",
-              transition:
-                "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease",
+              transition: "transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)",
               transform: `translateZ(10px) ${isPressed ? "translateY(1px) scale(0.98)" : "translateY(0) scale(1)"}`,
               zIndex: 20,
             }}
@@ -255,8 +250,7 @@ export function LiquidMetalButton({
                 boxShadow: isPressed
                   ? "inset 0px 2px 4px rgba(0, 0, 0, 0.4), inset 0px 1px 2px rgba(0, 0, 0, 0.3)"
                   : "none",
-                transition:
-                  "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease, box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1)",
+                transition: "box-shadow 0.15s ease",
               }}
             />
           </div>
@@ -269,8 +263,7 @@ export function LiquidMetalButton({
               width: `${dimensions.width}px`,
               height: `${dimensions.height}px`,
               transformStyle: "preserve-3d",
-              transition:
-                "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease",
+              transition: "transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)",
               transform: `translateZ(0px) ${isPressed ? "translateY(1px) scale(0.98)" : "translateY(0) scale(1)"}`,
               zIndex: 10,
             }}
@@ -285,8 +278,7 @@ export function LiquidMetalButton({
                   : isHovered
                     ? "0px 0px 0px 1px rgba(0, 0, 0, 0.4), 0px 12px 6px 0px rgba(0, 0, 0, 0.05), 0px 8px 5px 0px rgba(0, 0, 0, 0.1), 0px 4px 4px 0px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.2)"
                     : "0px 0px 0px 1px rgba(0, 0, 0, 0.3), 0px 36px 14px 0px rgba(0, 0, 0, 0.02), 0px 20px 12px 0px rgba(0, 0, 0, 0.08), 0px 9px 9px 0px rgba(0, 0, 0, 0.12), 0px 2px 5px 0px rgba(0, 0, 0, 0.15)",
-                transition:
-                  "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease, box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1)",
+                transition: "box-shadow 0.15s ease",
                 background: "rgb(0 0 0 / 0)",
               }}
             >
@@ -300,7 +292,6 @@ export function LiquidMetalButton({
                   width: `${dimensions.shaderWidth}px`,
                   maxWidth: `${dimensions.shaderWidth}px`,
                   height: `${dimensions.shaderHeight}px`,
-                  transition: "width 0.4s ease, height 0.4s ease",
                 }}
               />
             </div>
@@ -328,8 +319,6 @@ export function LiquidMetalButton({
               zIndex: 40,
               transformStyle: "preserve-3d",
               transform: "translateZ(25px)",
-              transition:
-                "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease",
               overflow: "hidden",
               borderRadius: "100px",
             }}

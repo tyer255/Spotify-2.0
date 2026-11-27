@@ -3,12 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Headphonix AI Studio – Hi-Fi Music Streaming &amp; Web Audio Player</title>
-    <meta name="application-name" content="Headphonix AI Studio" />
-    <meta name="apple-mobile-web-app-title" content="Headphonix AI Studio" />
-    <meta name="description" content="Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio at https://headphonix.ai.studio." />
+    <title>Headphonix – Free Music &amp; Song App | Ad-Free Hi-Fi Music Player</title>
+    <meta name="application-name" content="Headphonix" />
+    <meta name="apple-mobile-web-app-title" content="Headphonix" />
+    <meta name="description" content="Headphonix is an ad-free music and song app to stream high-fidelity songs, synced lyrics, playlists, and podcasts online for free on Headphonix Music." />
+    <meta name="keywords" content="Headphonix, Headphonix music, Headphonix song app, Headphonix app, Headphonix music player, Headphonix songs, Headphonix online music, ad-free music app, free song streaming app, Headphonix AI Studio" />
+    <meta name="author" content="Headphonix" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://headphonix.ai.studio/" />
+    <link rel="alternate" hreflang="en" href="https://headphonix.ai.studio/" />
+    <link rel="alternate" hreflang="x-default" href="https://headphonix.ai.studio/" />
     <meta name="theme-color" content="#121212" />
     <link rel="preconnect" href="https://aac.saavncdn.com" crossorigin />
     <link rel="dns-prefetch" href="https://aac.saavncdn.com" />
@@ -18,8 +24,11 @@
     <link rel="dns-prefetch" href="https://c.saavncdn.com" />
     <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
     <link rel="dns-prefetch" href="https://i.ytimg.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    <!-- Google Search & Browser Favicons (48x48, 96x96, 192x192, 512x512, 1024x1024 square PNGs) -->
+    <!-- Google Search, Bing, Brave, DuckDuckGo & Browser Favicons -->
     <link rel="icon" type="image/png" sizes="1024x1024" href="/spotiz-premium-headphone-1024.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/spotiz-premium-headphone-512.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
@@ -32,26 +41,27 @@
     <link rel="manifest" href="/manifest.webmanifest" />
 
     <!-- Open Graph Metadata -->
-    <meta property="og:site_name" content="Headphonix AI Studio" />
+    <meta property="og:site_name" content="Headphonix" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://headphonix.ai.studio/" />
-    <meta property="og:title" content="Headphonix AI Studio – Hi-Fi Music Streaming &amp; Web Audio Player" />
-    <meta property="og:description" content="Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio at https://headphonix.ai.studio." />
+    <meta property="og:title" content="Headphonix – Free Music &amp; Song App | Ad-Free Hi-Fi Music Player" />
+    <meta property="og:description" content="Headphonix is an ad-free music and song app to stream high-fidelity songs, synced lyrics, playlists, and podcasts online for free on Headphonix Music." />
     <meta property="og:image" content="https://headphonix.ai.studio/spotiz-premium-headphone-512.png" />
     <meta property="og:image:secure_url" content="https://headphonix.ai.studio/spotiz-premium-headphone-512.png" />
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="Headphonix AI Studio Official Headphone Logo" />
+    <meta property="og:image:alt" content="Headphonix – Official Music &amp; Song App Logo" />
 
-    <!-- Twitter Card Metadata -->
+    <!-- Twitter / X Card Metadata -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@HeadphonixAI" />
-    <meta name="twitter:title" content="Headphonix AI Studio – Hi-Fi Music Streaming &amp; Web Audio Player" />
-    <meta name="twitter:description" content="Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio at https://headphonix.ai.studio." />
+    <meta name="twitter:title" content="Headphonix – Free Music &amp; Song App | Ad-Free Hi-Fi Music Player" />
+    <meta name="twitter:description" content="Headphonix is an ad-free music and song app to stream high-fidelity songs, synced lyrics, playlists, and podcasts online for free on Headphonix Music." />
     <meta name="twitter:image" content="https://headphonix.ai.studio/spotiz-premium-headphone-512.png" />
-    <meta name="twitter:image:alt" content="Headphonix AI Studio Official Headphone Logo" />
+    <meta name="twitter:image:alt" content="Headphonix – Official Music &amp; Song App Logo" />
 
-    <!-- Schema.org JSON-LD Structured Data (WebSite, Organization, WebApplication) -->
+    <!-- Schema.org JSON-LD Structured Data (WebSite, Organization, WebApplication, FAQPage) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -59,9 +69,18 @@
         {
           "@type": "WebSite",
           "@id": "https://headphonix.ai.studio/#website",
-          "name": "Headphonix AI Studio",
-          "alternateName": ["Headphonix", "HeadPhonix AI Studio"],
+          "name": "Headphonix",
+          "alternateName": [
+            "Headphonix Music",
+            "Headphonix Song App",
+            "Headphonix Music App",
+            "Headphonix Music Player",
+            "HeadPhonix",
+            "Headphonix AI Studio"
+          ],
           "url": "https://headphonix.ai.studio/",
+          "description": "Headphonix is an ad-free music and song app to stream high-fidelity songs, synced lyrics, playlists, and podcasts online for free on Headphonix Music.",
+          "inLanguage": "en",
           "publisher": {
             "@id": "https://headphonix.ai.studio/#organization"
           },
@@ -69,7 +88,7 @@
             "@type": "SearchAction",
             "target": {
               "@type": "EntryPoint",
-              "urlTemplate": "https://headphonix.ai.studio/?q={search_term_string}"
+              "urlTemplate": "https://headphonix.ai.studio/search?q={search_term_string}"
             },
             "query-input": "required name=search_term_string"
           }
@@ -77,7 +96,8 @@
         {
           "@type": "Organization",
           "@id": "https://headphonix.ai.studio/#organization",
-          "name": "Headphonix AI Studio",
+          "name": "Headphonix",
+          "alternateName": ["Headphonix Music", "Headphonix Song App"],
           "url": "https://headphonix.ai.studio/",
           "logo": {
             "@type": "ImageObject",
@@ -86,30 +106,61 @@
             "contentUrl": "https://headphonix.ai.studio/spotiz-premium-headphone-512.png",
             "width": 512,
             "height": 512,
-            "caption": "Headphonix AI Studio"
+            "caption": "Headphonix Music & Song App"
           },
           "image": {
             "@id": "https://headphonix.ai.studio/#logo"
           }
         },
         {
-          "@type": "WebApplication",
+          "@type": ["WebApplication", "SoftwareApplication"],
           "@id": "https://headphonix.ai.studio/#webapp",
-          "name": "Headphonix AI Studio",
+          "name": "Headphonix – Music & Song App",
+          "alternateName": ["Headphonix", "Headphonix Music", "Headphonix Song App"],
           "url": "https://headphonix.ai.studio/",
-          "applicationCategory": "MultimediaApplication",
-          "operatingSystem": "All",
+          "applicationCategory": "MultimediaApplication, MusicApplication",
+          "operatingSystem": "Web, Android, iOS, Windows, macOS, Linux",
           "browserRequirements": "Requires JavaScript and HTML5 Audio",
-          "description": "Stream high-fidelity music, synchronized lyrics, collaborative playlists, and podcasts on Headphonix AI Studio.",
+          "keywords": "Headphonix, Headphonix music, Headphonix song app, Headphonix music player, ad-free music streaming, free song app",
+          "description": "Headphonix is an ad-free music and song app to stream high-fidelity songs, synchronized lyrics, collaborative playlists, Phonic Studio audio DSP, and podcasts.",
           "image": "https://headphonix.ai.studio/spotiz-premium-headphone-512.png",
           "publisher": {
             "@id": "https://headphonix.ai.studio/#organization"
           },
+          "featureList": [
+            "100% Ad-Free Hi-Fi Music & Song Streaming",
+            "Synchronized Karaoke Lyrics & Ambient StandBy Mode",
+            "Spotify, YouTube & Apple Music Playlist Importer",
+            "Phonic Studio 10-Band EQ & Spatial Audio DSP",
+            "Offline Downloads & Weekly Listening Recap"
+          ],
           "offers": {
             "@type": "Offer",
             "price": "0",
             "priceCurrency": "USD"
           }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://headphonix.ai.studio/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is Headphonix Music?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Headphonix (Headphonix Music) is a free, 100% ad-free music and song streaming web app featuring 320kbps Hi-Fi audio, real-time synced lyrics, playlist extraction from Spotify/Apple Music/YouTube, Phonic Studio DSP, and podcasts."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How can I use the Headphonix song app on mobile, tablet, or PC?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Visit https://headphonix.ai.studio on any browser (Chrome, Safari, Edge, Brave, Firefox, or Opera) to stream songs immediately or install the Headphonix PWA app directly to your home screen."
+              }
+            }
+          ]
         }
       ]
     }
@@ -212,6 +263,30 @@ div[id^="lyric-"].active {
   <body class="bg-[#121212] text-white overflow-hidden select-none antialiased">
     <div id="root"></div>
     <div id="enhancers-root"></div>
+    <noscript>
+      <main>
+        <h1>Headphonix – Free Music &amp; Song App | Ad-Free Hi-Fi Music Player</h1>
+        <p>
+          Welcome to <strong>Headphonix</strong> (<strong>Headphonix Music</strong>), the official 100% ad-free music and song app. Stream high-fidelity 320kbps songs, real-time synchronized karaoke lyrics, Ambient StandBy Mode, Phonic Studio 10-band EQ &amp; Spatial Audio DSP, and video podcasts online for free.
+        </p>
+        <h2>Headphonix Song App Features</h2>
+        <ul>
+          <li><strong>Headphonix Music Streaming</strong>: Instant ad-free playback of millions of Hindi, English, Punjabi, and global songs.</li>
+          <li><strong>Playlist Extractor</strong>: Import playlists directly from Spotify, Apple Music, and YouTube Music into Headphonix.</li>
+          <li><strong>Synced Lyrics &amp; Ambient StandBy Mode</strong>: Full-screen live glowing lyrics and karaoke views.</li>
+          <li><strong>Weekly Listening Recap</strong>: Personalized weekly music stats, top artists, and shareable story cards.</li>
+        </ul>
+        <nav aria-label="Headphonix Site Directory">
+          <a href="https://headphonix.ai.studio/">Headphonix Home</a> |
+          <a href="https://headphonix.ai.studio/search">Search Songs &amp; Artists on Headphonix</a> |
+          <a href="https://headphonix.ai.studio/podcasts">Headphonix Podcasts</a> |
+          <a href="https://headphonix.ai.studio/radio">Headphonix Live Radio</a> |
+          <a href="https://headphonix.ai.studio/library">Your Music Library</a> |
+          <a href="https://headphonix.ai.studio/about">About Headphonix Music</a> |
+          <a href="https://headphonix.ai.studio/get-app">Install Headphonix App</a>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

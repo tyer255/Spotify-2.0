@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import CoolSlideGallery, { CoolSlideGallerySlide } from "@/components/lightswind/cool-slide-gallery";
+import { getStoredPersonalizedHome } from "../utils/onboardingPersonalizer";
 
 interface SongSlideItem extends CoolSlideGallerySlide {
   id: string;
@@ -271,7 +272,10 @@ export const MobileHeroCarousel: React.FC = () => {
     };
   }, []);
 
-  // Sync audio playback state from global audio element and context
+  const [personalRev, setPersonalRev] = useState(0);
+  const [galleryMountKey, setGalleryMountKey] = useState(0);
+
+  // Sync audio playback state and personalized onboarding updates
   useEffect(() => {
     const syncPlaybackState = () => {
       try {
@@ -289,53 +293,142 @@ export const MobileHeroCarousel: React.FC = () => {
       } catch {}
     };
 
+    const onPersonalUpdate = () => {
+      setPersonalRev((r) => r + 1);
+    };
+
+    const onIntroReveal = () => {
+      setPersonalRev((r) => r + 1);
+      setGalleryMountKey((k) => k + 1);
+    };
+
     syncPlaybackState();
     const interval = setInterval(syncPlaybackState, 500);
     window.addEventListener("spotiz:play", syncPlaybackState);
     window.addEventListener("spotiz:pause", syncPlaybackState);
+    window.addEventListener("headphonix:onboarding-completed", onPersonalUpdate);
+    window.addEventListener("headphonix:personalized-home-updated", onPersonalUpdate);
+    window.addEventListener("headphonix:intro-completed", onIntroReveal);
     return () => {
       clearInterval(interval);
       window.removeEventListener("spotiz:play", syncPlaybackState);
       window.removeEventListener("spotiz:pause", syncPlaybackState);
+      window.removeEventListener("headphonix:onboarding-completed", onPersonalUpdate);
+      window.removeEventListener("headphonix:personalized-home-updated", onPersonalUpdate);
+      window.removeEventListener("headphonix:intro-completed", onIntroReveal);
     };
   }, []);
 
-  // DOM scan to locate #spotiz-mobile-hero-root and mount the hero gallery
+  const activeSongSlides: SongSlideItem[] = useMemo(() => {
+    const bundle = getStoredPersonalizedHome();
+    const heroTracks = bundle?.heroTracks;
+    if (Array.isArray(heroTracks) && heroTracks.length >= 3) {
+      const mapped: SongSlideItem[] = [];
+      for (let i = 0; i < heroTracks.length && mapped.length < 8; i++) {
+        const t = heroTracks[i];
+        const img = t?.images?.large || t?.images?.medium || t?.images?.small || "";
+        if (!t?.id || !t?.title || !img) continue;
+        mapped.push({
+          id: `hero-personal-${t.id}`,
+          src: img,
+          alt: `${t.title} by ${t.artist || "Artist"}`,
+          title: t.title,
+          subtitle: t.album && t.album !== t.title ? `${t.artist || "Artist"} • ${t.album}` : (t.artist || "HeadPhonix"),
+          badge: i === 0 ? "For You" : i === heroTracks.length - 1 ? "Trending" : "Picked",
+          trackData: {
+            ...t,
+            images: {
+              small: t.images?.small || img,
+              medium: t.images?.medium || img,
+              large: t.images?.large || img,
+            },
+            provider: t.provider || "echo_innertube",
+            playbackAvailability: true,
+            spotifyId: t.spotifyId || t.id,
+          },
+        });
+      }
+      if (mapped.length >= 3) return mapped;
+    }
+    return SONG_SLIDES;
+  }, [personalRev]);
+
+  const slidesSignature = useMemo(
+    () => activeSongSlides.map((s) => s.id).join("|"),
+    [activeSongSlides]
+  );
+
+  // Direct React host registration + DOM scan to mount #spotiz-mobile-hero-root reliably on very first entry
   useEffect(() => {
     let mounted = true;
     const isHomeActive = () => {
       try {
+        if ((window as any).__spotizHomeTab === "podcasts" || (window as any).__spotizHomeTab === "audiobooks") {
+          return false;
+        }
+        const podcastsContainer = document.getElementById("spotiz-native-podcasts-container");
+        const audiobooksContainer = document.getElementById("spotiz-native-audiobooks-container");
+        if (podcastsContainer || audiobooksContainer) {
+          return false;
+        }
+
+        // Always trust live React router state first (never let stale pre-reload history.state hide Home!)
         const currentView = (window as any).__spotizCurrentView;
-        if (currentView && currentView.type && currentView.type !== "home") {
-          return false;
-        }
-        if ((window as any).__spotizHomeTab === "podcasts") {
-          return false;
-        }
-        const state = window.history.state;
-        if (state && typeof state.viewKey === "string" && state.viewKey !== "home") {
-          return false;
+        if (currentView && typeof currentView.type === "string") {
+          if (currentView.type !== "home") {
+            return false;
+          }
+        } else {
+          // Only consult history.state when router state isn't initialized yet AND verify DOM wrapper
+          const firstChild = document.querySelector("#root main > div:first-child");
+          if (
+            firstChild &&
+            (firstChild.classList.contains("hidden") || (firstChild as HTMLElement).style.display === "none")
+          ) {
+            return false;
+          }
+          const state = window.history.state;
+          if (!firstChild && state && typeof state.viewKey === "string" && state.viewKey !== "home") {
+            return false;
+          }
         }
       } catch {}
 
-      const podcastsContainer = document.getElementById("spotiz-native-podcasts-container");
-      if (podcastsContainer) {
-        return false;
-      }
-      const firstChild = document.querySelector("main > div:first-child");
+      const firstChild = document.querySelector("#root main > div:first-child");
       if (
         firstChild &&
-        (firstChild.classList.contains("hidden") || (firstChild as any).style.display === "none")
+        (firstChild.classList.contains("hidden") || (firstChild as HTMLElement).style.display === "none")
       ) {
         return false;
       }
       return true;
     };
 
+    const attachHost = (el: HTMLElement | null) => {
+      if (!mounted) return;
+      if (!el || !el.isConnected) {
+        setContainerNode((prev) => (prev && !prev.isConnected ? null : prev));
+        return;
+      }
+      if (!isHomeActive()) {
+        el.style.display = "none";
+        return;
+      }
+      el.style.display = "block";
+      setContainerNode((prev) => (prev === el ? prev : el));
+    };
+
     const scan = () => {
       if (!mounted) return;
-      const heroRoot = document.getElementById("spotiz-mobile-hero-root");
+      const appMain = document.querySelector("#root main");
+      const registeredHost = (window as any).__spotizHeroHostEl as HTMLElement | null;
+      const heroRoot =
+        (registeredHost && registeredHost.isConnected ? registeredHost : null) ||
+        (appMain
+          ? (appMain.querySelector("#spotiz-mobile-hero-root") as HTMLElement | null)
+          : (document.getElementById("spotiz-mobile-hero-root") as HTMLElement | null));
       const homeActive = isHomeActive();
+
       if (!homeActive) {
         if (heroRoot) heroRoot.style.display = "none";
         return;
@@ -343,14 +436,17 @@ export const MobileHeroCarousel: React.FC = () => {
 
       if (heroRoot && heroRoot.isConnected) {
         heroRoot.style.display = "block";
-        if (containerNode !== heroRoot) {
-          setContainerNode(heroRoot);
-        }
+        setContainerNode((prev) => (prev === heroRoot ? prev : heroRoot));
         return;
       }
 
-      const homeContainer = document.querySelector("main > div:first-child");
-      if (!homeContainer) return;
+      // Fallback: if React hasn't rendered #spotiz-mobile-hero-root yet (e.g. home skeleton), keep searching cleanly
+      const homeContainer = document.querySelector("#root main > div:first-child");
+      if (!homeContainer) {
+        setContainerNode((prev) => (prev && !prev.isConnected ? null : prev));
+        return;
+      }
+
       const homeButtons = homeContainer.querySelectorAll("button");
       let allFilterBtn: HTMLButtonElement | null = null;
       for (let i = 0; i < homeButtons.length; i++) {
@@ -365,22 +461,30 @@ export const MobileHeroCarousel: React.FC = () => {
 
       if (filterRow && filterRow.parentElement) {
         let newHeroRoot = document.getElementById("spotiz-mobile-hero-root");
-        if (!newHeroRoot) {
+        if (!newHeroRoot || !newHeroRoot.isConnected) {
           newHeroRoot = document.createElement("div");
           newHeroRoot.id = "spotiz-mobile-hero-root";
           newHeroRoot.className = "w-full pt-1 mb-2 relative z-10 block";
           filterRow.parentElement.insertBefore(newHeroRoot, filterRow.nextSibling);
         }
-        if (containerNode !== newHeroRoot) {
-          setContainerNode(newHeroRoot);
-        }
+        newHeroRoot.style.display = "block";
+        setContainerNode((prev) => (prev === newHeroRoot ? prev : newHeroRoot));
+      } else {
+        setContainerNode((prev) => (prev && !prev.isConnected ? null : prev));
       }
+    };
+
+    // Expose direct synchronous ref callback for $re's #spotiz-mobile-hero-root node
+    (window as any).__spotizRegisterHeroHost = (el: HTMLElement | null) => {
+      (window as any).__spotizHeroHostEl = el;
+      attachHost(el);
     };
 
     scan();
     const onNavChange = () => {
       scan();
       requestAnimationFrame(scan);
+      window.setTimeout(scan, 120);
     };
 
     window.addEventListener("popstate", onNavChange);
@@ -388,37 +492,43 @@ export const MobileHeroCarousel: React.FC = () => {
     window.addEventListener("spotiz:viewchange", onNavChange);
     window.addEventListener("spotiz:view-updated", onNavChange);
     window.addEventListener("spotiz:home-tab-change", onNavChange);
+    window.addEventListener("headphonix:onboarding-completed", onNavChange);
+    window.addEventListener("headphonix:intro-completed", onNavChange);
+    window.addEventListener("headphonix:personalized-home-updated", onNavChange);
 
-    const homeEl = document.querySelector("main > div:first-child");
+    // Observe #root so any Home mount/skeleton replacement is ALWAYS detected immediately
+    const observeTarget = document.getElementById("root") || document.body;
     let observer: MutationObserver | null = null;
-    if (homeEl) {
+    if (observeTarget) {
       observer = new MutationObserver(() => scan());
-      observer.observe(homeEl, {
+      observer.observe(observeTarget, {
         childList: true,
         subtree: true,
-        attributes: true,
-        attributeFilter: ["class", "style", "aria-hidden"],
       });
     }
 
-    const interval = setInterval(scan, 1200);
+    const interval = setInterval(scan, 650);
     return () => {
       mounted = false;
       clearInterval(interval);
+      delete (window as any).__spotizRegisterHeroHost;
       window.removeEventListener("popstate", onNavChange);
       window.removeEventListener("spotiz:navigate", onNavChange);
       window.removeEventListener("spotiz:viewchange", onNavChange);
       window.removeEventListener("spotiz:view-updated", onNavChange);
       window.removeEventListener("spotiz:home-tab-change", onNavChange);
+      window.removeEventListener("headphonix:onboarding-completed", onNavChange);
+      window.removeEventListener("headphonix:intro-completed", onNavChange);
+      window.removeEventListener("headphonix:personalized-home-updated", onNavChange);
       if (observer) observer.disconnect();
     };
-  }, [containerNode]);
+  }, []);
 
   const handlePlaySong = useCallback(
     (slide: SongSlideItem) => {
       if (!slide || !slide.trackData) return;
       const win = window as any;
-      const allQueue = SONG_SLIDES.map((s) => s.trackData);
+      const allQueue = activeSongSlides.map((s) => s.trackData);
       const livePlayingId =
         win.__currentHeadPhonixTrack?.id ||
         win.__spotizPlayerContext?.track?.id ||
@@ -445,25 +555,75 @@ export const MobileHeroCarousel: React.FC = () => {
         win.__spotizPlayerContext.playTrack(slide.trackData, allQueue);
       }
     },
-    [currentPlayingId]
+    [currentPlayingId, activeSongSlides]
   );
 
-  // Responsive card sizing matching exact request on desktop while adapting smoothly on mobile
-  const { responsiveCardWidth, responsiveCardHeight, containerHeight } = useMemo(() => {
-    if (windowWidth < 460) {
-      const w = Math.min(340, Math.max(260, windowWidth - 44));
-      const h = Math.round(w * 1.16);
-      return { responsiveCardWidth: w, responsiveCardHeight: h, containerHeight: "480px" };
+  const [hostWidth, setHostWidth] = useState<number>(0);
+
+  useEffect(() => {
+    if (!containerNode) return;
+    const measure = () => {
+      const w = containerNode.clientWidth || containerNode.getBoundingClientRect().width || 0;
+      if (w > 0) setHostWidth(Math.round(w));
+    };
+    measure();
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => measure());
+      ro.observe(containerNode);
     }
-    if (windowWidth < 768) {
-      return { responsiveCardWidth: 320, responsiveCardHeight: 380, containerHeight: "520px" };
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [containerNode]);
+
+  // Responsive card sizing based on actual main column width (adapts smoothly on mobile, tablet split-view, and desktop)
+  const { responsiveCardWidth, responsiveCardHeight, responsiveGap, containerHeight } = useMemo(() => {
+    const effectiveWidth = hostWidth > 120 ? hostWidth : windowWidth;
+
+    if (effectiveWidth < 400) {
+      const w = Math.min(310, Math.max(236, effectiveWidth - 36));
+      const h = Math.round(w * 1.14);
+      return {
+        responsiveCardWidth: w,
+        responsiveCardHeight: h,
+        responsiveGap: 5.2,
+        containerHeight: `${h + 92}px`,
+      };
     }
-    return { responsiveCardWidth: 360, responsiveCardHeight: 420, containerHeight: "560px" };
-  }, [windowWidth]);
+    if (effectiveWidth < 580) {
+      // Tablet split-screen (with right Now Playing panel open) or large phone
+      const w = Math.min(316, Math.max(256, Math.round(effectiveWidth * 0.68)));
+      const h = Math.round(w * 1.1);
+      const gap = Math.max(4.8, Math.min(6.6, Number(((effectiveWidth - w) / 26).toFixed(2))));
+      return {
+        responsiveCardWidth: w,
+        responsiveCardHeight: h,
+        responsiveGap: gap,
+        containerHeight: `${h + 94}px`,
+      };
+    }
+    if (effectiveWidth < 760) {
+      return {
+        responsiveCardWidth: 330,
+        responsiveCardHeight: 380,
+        responsiveGap: 7.2,
+        containerHeight: "486px",
+      };
+    }
+    return {
+      responsiveCardWidth: 360,
+      responsiveCardHeight: 420,
+      responsiveGap: 8,
+      containerHeight: "550px",
+    };
+  }, [hostWidth, windowWidth]);
 
   // Enrich song slides with current playback state
   const slidesWithState: CoolSlideGallerySlide[] = useMemo(() => {
-    return SONG_SLIDES.map((item) => {
+    return activeSongSlides.map((item) => {
       const isCurrent = currentPlayingId === item.trackData.id;
       return {
         ...item,
@@ -472,9 +632,9 @@ export const MobileHeroCarousel: React.FC = () => {
         onPlay: () => handlePlaySong(item),
       };
     });
-  }, [currentPlayingId, isPlaying, handlePlaySong]);
+  }, [activeSongSlides, currentPlayingId, isPlaying, handlePlaySong]);
 
-  if (!containerNode) return null;
+  if (!containerNode || !containerNode.isConnected) return null;
 
   return createPortal(
     <div
@@ -485,9 +645,11 @@ export const MobileHeroCarousel: React.FC = () => {
       }}
     >
       <CoolSlideGallery
+        key={`hero-${galleryMountKey}-${slidesSignature ? "ok" : "def"}`}
         slides={slidesWithState}
         cardWidth={responsiveCardWidth}
         cardHeight={responsiveCardHeight}
+        gap={responsiveGap}
         showTitle
         showArrows
         showDots

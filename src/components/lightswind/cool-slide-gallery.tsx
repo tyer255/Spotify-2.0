@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -96,6 +96,8 @@ export interface CoolSlideGalleryProps {
   onSlidePlay?: (index: number, slide: CoolSlideGallerySlide) => void;
 }
 
+type MotionPace = "fast" | "normal" | "slow";
+
 const DEFAULT_SLIDES: CoolSlideGallerySlide[] = [
   {
     src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&auto=format&fit=crop",
@@ -119,13 +121,6 @@ const DEFAULT_SLIDES: CoolSlideGallerySlide[] = [
     badge: "Astro",
   },
 ];
-
-const EASING_MAP: Record<EasingPreset, [number, number, number, number]> = {
-  smooth: [0.22, 1, 0.36, 1],
-  spring: [0.34, 1.56, 0.64, 1],
-  bouncy: [0.5, 1.7, 0.5, 1],
-  snappy: [0.16, 1, 0.3, 1],
-};
 
 function getTitleStyles(position: TitlePosition): React.CSSProperties {
   const base: React.CSSProperties = {
@@ -181,17 +176,15 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
   autoplay = false,
   autoplayDirection = "right-to-left",
   autoplayDelay = 2.8,
-  animationDuration = 0.6,
-  easing = "smooth",
   showTitle = true,
   titlePosition = "bottom-left",
   showArrows = true,
   showDots = true,
-  showCounter = false,
+  showCounter = true,
   showBadge = true,
   clickable = true,
   draggable = true,
-  dragThreshold = 45,
+  dragThreshold = 38,
   keyboardNavigation = true,
   maxVisible = 2,
   depth = 230,
@@ -203,47 +196,110 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
 }) => {
   const slides = slidesProp && slidesProp.length > 0 ? slidesProp : DEFAULT_SLIDES;
   const n = slides.length;
+  const prefersReducedMotion = useReducedMotion();
 
   const [active, setActive] = useState(0);
-  const lockRef = useRef(false);
-  const dragStartX = useRef(0);
-  const isDragging = useRef(false);
+  const [dragFraction, setDragFraction] = useState(0);
+  const [isDraggingState, setIsDraggingState] = useState(false);
+  const [motionPace, setMotionPace] = useState<MotionPace>("normal");
+
+  useEffect(() => {
+    if (n > 0 && active >= n) {
+      setActive(0);
+    }
+  }, [n, active]);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { margin: "200px" });
 
-  const lock = useCallback(() => {
-    lockRef.current = true;
-    window.setTimeout(() => {
-      lockRef.current = false;
-    }, Math.max(50, animationDuration * 1000));
-  }, [animationDuration]);
+  // Gesture & velocity tracking refs (zero lock — 100% interruptible)
+  const pointerActiveRef = useRef(false);
+  const activePointerIdRef = useRef<number | null>(null);
+  const dragIntentRef = useRef<"none" | "horizontal" | "vertical">("none");
+  const startXRef = useRef(0);
+  const startYRef = useRef(0);
+  const startTimeRef = useRef(0);
+  const lastXRef = useRef(0);
+  const lastTimeRef = useRef(0);
+  const velocityXRef = useRef(0);
+  const didDragRef = useRef(false);
+  const dragRafRef = useRef<number | null>(null);
+  const pendingDragFractionRef = useRef(0);
+  const lastStepTimeRef = useRef(0);
+  const wheelAccumRef = useRef(0);
+  const lastWheelStepRef = useRef(0);
+  const thresholdHapticFiredRef = useRef(false);
+  const lastHapticTimeRef = useRef(0);
+
+  const stepPx = Math.max(170, gap * 30);
+
+  const triggerHaptic = useCallback((pattern: number | number[] = 12) => {
+    if (typeof window === "undefined" || typeof navigator === "undefined") return;
+    const now = performance.now();
+    if (now - lastHapticTimeRef.current < 32) return;
+    lastHapticTimeRef.current = now;
+    try {
+      if (typeof navigator.vibrate === "function") {
+        navigator.vibrate(pattern);
+      }
+    } catch {}
+  }, []);
 
   const step = useCallback(
-    (dir: 1 | -1) => {
-      if (lockRef.current) return;
-      lock();
-      setActive((a) => {
-        const next = (((a + dir) % n) + n) % n;
+    (dir: 1 | -1, explicitPace?: MotionPace, withHaptic = true) => {
+      const now = performance.now();
+      const sinceLast = now - lastStepTimeRef.current;
+      lastStepTimeRef.current = now;
+
+      const resolvedPace: MotionPace =
+        explicitPace ?? (sinceLast < 340 ? "fast" : sinceLast > 900 ? "slow" : "normal");
+      setMotionPace(resolvedPace);
+
+      if (withHaptic) {
+        triggerHaptic(resolvedPace === "fast" ? 10 : 15);
+      }
+
+      setActive((prev) => {
+        const next = (((prev + dir) % n) + n) % n;
         onSlideChange?.(next, slides[next]);
         return next;
       });
     },
-    [n, lock, onSlideChange, slides]
+    [n, onSlideChange, slides, triggerHaptic]
   );
 
   const goTo = useCallback(
-    (i: number) => {
-      if (lockRef.current || i === active) return;
-      lock();
+    (i: number, explicitPace?: MotionPace, withHaptic = true) => {
+      if (i === active) return;
+      const now = performance.now();
+      const sinceLast = now - lastStepTimeRef.current;
+      lastStepTimeRef.current = now;
+      const resolvedPace = explicitPace ?? (sinceLast < 340 ? "fast" : "normal");
+      setMotionPace(resolvedPace);
+      if (withHaptic) {
+        triggerHaptic(resolvedPace === "fast" ? 10 : 14);
+      }
       setActive(i);
       onSlideChange?.(i, slides[i]);
     },
-    [active, lock, onSlideChange, slides]
+    [active, onSlideChange, slides, triggerHaptic]
   );
+
+  useEffect(() => {
+    return () => {
+      if (dragRafRef.current !== null) {
+        cancelAnimationFrame(dragRafRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!keyboardNavigation) return;
     const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
       if (e.key === "ArrowRight") {
         e.preventDefault();
         step(1);
@@ -261,48 +317,193 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
     if (!autoplay || n < 2 || !isInView) return;
     const ms = Math.max(300, autoplayDelay * 1000);
     const dir: 1 | -1 = autoplayDirection === "left-to-right" ? -1 : 1;
-    const id = window.setInterval(() => step(dir), ms);
+    const id = window.setInterval(() => step(dir, "slow", false), ms);
     return () => window.clearInterval(id);
   }, [autoplay, autoplayDirection, autoplayDelay, n, step, isInView]);
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    if (!draggable || lockRef.current) return;
-    isDragging.current = true;
-    dragStartX.current = e.clientX;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  const flushDragFraction = useCallback((val: number) => {
+    pendingDragFractionRef.current = val;
+    if (dragRafRef.current === null) {
+      dragRafRef.current = requestAnimationFrame(() => {
+        dragRafRef.current = null;
+        setDragFraction(pendingDragFractionRef.current);
+      });
+    }
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggable) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    pointerActiveRef.current = true;
+    activePointerIdRef.current = e.pointerId;
+    dragIntentRef.current = "none";
+    didDragRef.current = false;
+    thresholdHapticFiredRef.current = false;
+
+    const now = performance.now();
+    startXRef.current = e.clientX;
+    startYRef.current = e.clientY;
+    startTimeRef.current = now;
+    lastXRef.current = e.clientX;
+    lastTimeRef.current = now;
+    velocityXRef.current = 0;
   };
 
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (!isDragging.current) return;
-    isDragging.current = false;
-    (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-    const delta = e.clientX - dragStartX.current;
-    if (Math.abs(delta) > dragThreshold) {
-      step(delta > 0 ? -1 : 1);
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerActiveRef.current || activePointerIdRef.current !== e.pointerId) return;
+
+    const now = performance.now();
+    const dx = e.clientX - startXRef.current;
+    const dy = e.clientY - startYRef.current;
+
+    if (dragIntentRef.current === "none") {
+      if (Math.abs(dy) > 9 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        dragIntentRef.current = "vertical";
+        pointerActiveRef.current = false;
+        activePointerIdRef.current = null;
+        return;
+      }
+      if (Math.abs(dx) > 5 && Math.abs(dx) >= Math.abs(dy)) {
+        dragIntentRef.current = "horizontal";
+        didDragRef.current = true;
+        setIsDraggingState(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {}
+      } else {
+        return;
+      }
+    }
+
+    if (dragIntentRef.current !== "horizontal") return;
+
+    const dt = Math.max(1, now - lastTimeRef.current);
+    const instantVx = (e.clientX - lastXRef.current) / dt;
+    velocityXRef.current = velocityXRef.current * 0.35 + instantVx * 0.65;
+    lastXRef.current = e.clientX;
+    lastTimeRef.current = now;
+
+    // Subtle pre-commit detent tick as the user crosses the swipe commit threshold
+    const effectiveThreshold = Math.min(dragThreshold, cardWidth * 0.14);
+    if (!thresholdHapticFiredRef.current && Math.abs(dx) >= effectiveThreshold) {
+      thresholdHapticFiredRef.current = true;
+      triggerHaptic(7);
+    } else if (thresholdHapticFiredRef.current && Math.abs(dx) < effectiveThreshold * 0.65) {
+      thresholdHapticFiredRef.current = false;
+    }
+
+    // Continuous multi-card scrubbing when dragging smoothly across a full card distance
+    const scrubThreshold = stepPx * 0.78;
+    if (Math.abs(dx) >= scrubThreshold) {
+      const dir: 1 | -1 = dx < 0 ? 1 : -1;
+      const speed = Math.abs(velocityXRef.current);
+      const pace: MotionPace = speed > 0.55 ? "fast" : speed < 0.2 ? "slow" : "normal";
+      step(dir, pace, true);
+      startXRef.current = e.clientX;
+      startTimeRef.current = now;
+      thresholdHapticFiredRef.current = false;
+      flushDragFraction(0);
+      return;
+    }
+
+    const rawFraction = dx / stepPx;
+    const clampedFraction = Math.max(-0.92, Math.min(0.92, rawFraction));
+    flushDragFraction(clampedFraction);
+  };
+
+  const finishPointerGesture = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    if (!pointerActiveRef.current || activePointerIdRef.current !== e.pointerId) return;
+
+    const wasHorizontal = dragIntentRef.current === "horizontal";
+    pointerActiveRef.current = false;
+    activePointerIdRef.current = null;
+    dragIntentRef.current = "none";
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {}
+
+    if (dragRafRef.current !== null) {
+      cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
+
+    const now = performance.now();
+    const dx = e.clientX - startXRef.current;
+    const totalElapsed = Math.max(16, now - startTimeRef.current);
+    const overallVx = dx / totalElapsed;
+    const effectiveVx =
+      Math.abs(velocityXRef.current) > Math.abs(overallVx)
+        ? velocityXRef.current
+        : overallVx;
+    const absVx = Math.abs(effectiveVx);
+    const absDx = Math.abs(dx);
+
+    setIsDraggingState(false);
+    setDragFraction(0);
+    thresholdHapticFiredRef.current = false;
+
+    if (!cancelled && wasHorizontal) {
+      // Fast flick triggers effortlessly with small distance; slow drag commits past threshold
+      const isFastFlick = absVx > 0.28 && absDx > 14;
+      const effectiveThreshold = Math.min(dragThreshold, cardWidth * 0.14);
+      const isSlowDragCommit = absDx > effectiveThreshold;
+
+      if (isFastFlick || isSlowDragCommit) {
+        const dir: 1 | -1 = dx < 0 ? 1 : -1;
+        const pace: MotionPace =
+          absVx > 0.55 ? "fast" : absVx < 0.22 && totalElapsed > 260 ? "slow" : "normal";
+        step(dir, pace, true);
+      } else {
+        setMotionPace(absVx > 0.45 ? "fast" : "slow");
+      }
+    }
+
+    // Clear didDrag flag on next frame so synthetic click right after drag is ignored
+    window.setTimeout(() => {
+      didDragRef.current = false;
+    }, 60);
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (!draggable) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.4 || Math.abs(e.deltaX) < 3) return;
+
+    const now = performance.now();
+    if (now - lastWheelStepRef.current < 110) return;
+
+    wheelAccumRef.current += e.deltaX;
+    if (Math.abs(wheelAccumRef.current) >= 42) {
+      const dir: 1 | -1 = wheelAccumRef.current > 0 ? 1 : -1;
+      const pace: MotionPace = Math.abs(e.deltaX) > 35 ? "fast" : "slow";
+      wheelAccumRef.current = 0;
+      lastWheelStepRef.current = now;
+      step(dir, pace);
     }
   };
 
-  const touchStartX = useRef<number | null>(null);
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const delta = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(delta) > dragThreshold) step(delta > 0 ? 1 : -1);
-    touchStartX.current = null;
-  };
-
-  const [x1, y1, x2, y2] = EASING_MAP[easing];
-  const transition = {
-    type: "tween" as const,
-    duration: animationDuration,
-    ease: [x1, y1, x2, y2] as [number, number, number, number],
-  };
+  // Velocity-adaptive, 100% interruptible spring physics
+  const cardTransition = prefersReducedMotion
+    ? { duration: 0.12 }
+    : isDraggingState
+      ? { type: "tween" as const, duration: 0.035, ease: "linear" as const }
+      : motionPace === "fast"
+        ? { type: "spring" as const, stiffness: 460, damping: 36, mass: 0.65 }
+        : motionPace === "slow"
+          ? { type: "spring" as const, stiffness: 205, damping: 26, mass: 0.95 }
+          : { type: "spring" as const, stiffness: 320, damping: 30, mass: 0.78 };
 
   const effectiveRadius =
     (Math.max(0, Math.min(20, radius)) / 20) * (Math.min(cardWidth, cardHeight) / 2);
   const dimValue = 1 - Math.max(0, Math.min(100, dimOpacity)) / 100;
+
+  const activeSlide = slides[active];
+  const activeAccentColor = activeSlide?.trackData?.color || "#3b82f6";
+  const formattedIndex = String(active + 1).padStart(2, "0");
+  const formattedTotal = String(n).padStart(2, "0");
 
   return (
     <div
@@ -312,20 +513,20 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
         className
       )}
       style={{
-        minHeight: cardHeight + 80,
+        minHeight: cardHeight + 84,
         perspective: `${perspective}px`,
         touchAction: "pan-y",
-        cursor: draggable ? "grab" : "default",
+        cursor: draggable ? (isDraggingState ? "grabbing" : "grab") : "default",
       }}
       tabIndex={keyboardNavigation ? 0 : undefined}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Cool Slide Gallery"
+      aria-label="Featured Songs Carousel"
       onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
+      onPointerMove={handlePointerMove}
+      onPointerUp={(e) => finishPointerGesture(e, false)}
+      onPointerCancel={(e) => finishPointerGesture(e, true)}
+      onWheel={handleWheel}
     >
       {/* ── 3D Stage ───────────────────────────────────────────────────────── */}
       <div
@@ -338,18 +539,20 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
         }}
       >
         {slides.map((slide, i) => {
-          let rel = i - active;
-          if (rel > n / 2) rel -= n;
-          if (rel < -n / 2) rel += n;
+          let baseRel = i - active;
+          if (baseRel > n / 2) baseRel -= n;
+          if (baseRel < -n / 2) baseRel += n;
 
+          const rel = baseRel + dragFraction;
           const ax = Math.abs(rel);
-          const visible = ax <= maxVisible;
-          const isActive = rel === 0;
+          const visible = Math.abs(baseRel) <= maxVisible || ax <= maxVisible + 0.35;
+          const isActive = baseRel === 0;
           const sc = Math.max(0.3, 1 - ax * scaleStep);
           const tx = rel * (gap * 30);
           const tz = -ax * depth;
           const ry = -rel * tilt;
           const rz = rel * sideTilt;
+          const dynamicDim = Math.min(dimValue, ax * dimValue);
 
           return (
             <motion.div
@@ -366,26 +569,27 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
                 transformOrigin: "center center",
                 pointerEvents: visible && !autoplay ? "auto" : "none",
                 willChange: "transform, opacity",
-                cursor: clickable && visible ? "pointer" : "default",
+                cursor: clickable && visible ? (isDraggingState ? "grabbing" : "pointer") : "default",
+                zIndex: Math.round(50 - ax * 10),
                 boxShadow: isActive
                   ? "0 20px 48px rgba(0,0,0,0.7), 0 0 24px rgba(255,255,255,0.14)"
                   : "0 12px 28px rgba(0,0,0,0.5)",
                 border: isActive
-                  ? "1.5px solid rgba(255,255,255,0.22)"
+                  ? "1.5px solid rgba(255,255,255,0.24)"
                   : "1px solid rgba(255,255,255,0.08)",
               }}
               animate={{
                 x: `calc(-50% + ${tx}px)`,
                 y: "-50%",
-                translateZ: tz,
+                z: tz,
                 rotateY: ry,
                 rotateZ: rz,
                 scale: sc,
                 opacity: visible ? 1 : 0,
               }}
-              transition={transition}
-              onClick={(e) => {
-                if (isDragging.current) return;
+              transition={cardTransition}
+              onClick={() => {
+                if (didDragRef.current) return;
                 if (!isActive) {
                   goTo(i);
                 }
@@ -411,6 +615,7 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
               <img
                 src={slide.src}
                 alt={slide.alt ?? slide.title ?? `Slide ${i + 1}`}
+                referrerPolicy="no-referrer"
                 loading="eager"
                 decoding="async"
                 draggable={false}
@@ -423,8 +628,7 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
                   }
                   if (!target.dataset.fallbackTried) {
                     target.dataset.fallbackTried = "true";
-                    // Fall back to high-resolution verified music artwork
-                    target.src = "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&auto=format&fit=crop";
+                    target.style.display = "none";
                   }
                 }}
                 style={{
@@ -439,9 +643,17 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
                 }}
               />
 
-              {/* Title overlay */}
+              {/* Title overlay (visible only on active center card so side peek cards show clean artwork without clipped text) */}
               {showTitle && (slide.title || slide.subtitle) && (
-                <>
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    pointerEvents: "none",
+                    opacity: isActive ? 1 : 0,
+                    transition: "opacity 220ms ease",
+                  }}
+                >
                   {/* Gradient veil */}
                   <div
                     style={{
@@ -496,13 +708,14 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
                       </p>
                     )}
                   </div>
-                </>
+                </div>
               )}
 
-              {/* Center Play Button for Active Slide */}
+              {/* Play / Pause Button for Active Slide */}
               {isActive && (
                 <div
                   className="absolute bottom-4 right-4 z-20 cursor-pointer pointer-events-auto"
+                  onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (slide.onPlay) {
@@ -530,28 +743,56 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
                   background: "#000000",
                   pointerEvents: "none",
                 }}
-                animate={{ opacity: isActive ? 0 : dimValue }}
-                transition={transition}
+                animate={{ opacity: dynamicDim }}
+                transition={cardTransition}
               />
             </motion.div>
           );
         })}
       </div>
 
-      {/* ── Controls bar ───────────────────────────────────────────────────── */}
+      {/* ── Liquid Glass Floating Controls Dock ────────────────────────────── */}
       <div
         className={cn(
-          "flex items-center gap-3 mt-6 px-4 py-2 rounded-full",
-          "bg-black/40 border border-white/10",
-          "backdrop-blur-md"
+          "relative flex items-center gap-2 sm:gap-2.5 mt-6 px-2 py-1.5 rounded-full overflow-hidden",
+          "transition-shadow duration-300"
         )}
-        style={{ pointerEvents: "all" }}
+        style={{
+          pointerEvents: "all",
+          background:
+            "linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0.11) 100%)",
+          backdropFilter: "blur(28px) saturate(210%)",
+          WebkitBackdropFilter: "blur(28px) saturate(210%)",
+          border: "1px solid rgba(255, 255, 255, 0.22)",
+          boxShadow:
+            "0 14px 36px -6px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.24), inset 0 1px 0.5px rgba(255, 255, 255, 0.36), inset 0 -1px 1px rgba(0, 0, 0, 0.24)",
+        }}
         onPointerDown={(e) => e.stopPropagation()}
         onPointerUp={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
       >
-        {/* Prev */}
+        {/* Dynamic ambient refractive tint synced to active cover art */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+          style={{
+            background: `radial-gradient(ellipse 75% 130% at 50% 115%, ${activeAccentColor}55 0%, transparent 72%)`,
+            opacity: 0.85,
+          }}
+        />
+
+        {/* Top curved specular rim highlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-5 top-0 h-px"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%)",
+          }}
+        />
+
+        {/* Prev button */}
         {showArrows && (
           <motion.button
             type="button"
@@ -560,48 +801,99 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
               e.stopPropagation();
               step(-1);
             }}
-            className="p-2 rounded-full transition-colors text-white/70 hover:text-white hover:bg-white/10 cursor-pointer"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
+            className={cn(
+              "relative z-10 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer",
+              "text-white/85 hover:text-white transition-all duration-150",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            )}
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%)",
+              border: "1px solid rgba(255,255,255,0.18)",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 6px rgba(0,0,0,0.22)",
+            }}
+            whileHover={{ scale: 1.06, backgroundColor: "rgba(255,255,255,0.2)" }}
+            whileTap={{ scale: 0.92 }}
+            transition={{ duration: 0.14 }}
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4 stroke-[2.25]" />
           </motion.button>
         )}
 
-        {/* Dots */}
+        {/* Hairline glass separator */}
+        {showArrows && showDots && (
+          <span
+            aria-hidden="true"
+            className="relative z-10 w-px h-4 bg-gradient-to-b from-transparent via-white/25 to-transparent"
+          />
+        )}
+
+        {/* Segmented crystal indicators */}
         {showDots && (
-          <div className="flex items-center gap-1.5">
-            {slides.map((_, i) => (
-              <motion.button
-                key={i}
-                type="button"
-                aria-label={`Go to slide ${i + 1}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  goTo(i);
-                }}
-                className="rounded-full bg-white/40 cursor-pointer transition-colors hover:bg-white"
-                animate={{
-                  width: active === i ? 24 : 6,
-                  height: 6,
-                  opacity: active === i ? 1 : 0.4,
-                  backgroundColor: active === i ? "#ffffff" : "rgba(255,255,255,0.35)",
-                }}
-                transition={{ type: "spring", bounce: 0.3, duration: 0.45 }}
-                style={{ minWidth: 6 }}
-              />
-            ))}
+          <div className="relative z-10 flex items-center gap-0.5 px-1">
+            {slides.map((slideItem, i) => {
+              const isCurrentDot = active === i;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Go to ${slideItem.title || `slide ${i + 1}`}`}
+                  aria-current={isCurrentDot ? "true" : undefined}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goTo(i);
+                  }}
+                  className="group relative h-9 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full"
+                >
+                  <motion.span
+                    className="block rounded-full"
+                    animate={{
+                      width: isCurrentDot ? 26 : 6,
+                      height: 6,
+                      backgroundColor: isCurrentDot
+                        ? "rgba(255, 255, 255, 0.96)"
+                        : "rgba(255, 255, 255, 0.32)",
+                      boxShadow: isCurrentDot
+                        ? "0 0 12px rgba(255, 255, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.9)"
+                        : "0 0 0 rgba(255, 255, 255, 0)",
+                    }}
+                    whileHover={{
+                      backgroundColor: isCurrentDot
+                        ? "rgba(255, 255, 255, 1)"
+                        : "rgba(255, 255, 255, 0.65)",
+                    }}
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  />
+                </button>
+              );
+            })}
           </div>
         )}
 
-        {/* Counter */}
+        {/* Clean tabular counter */}
         {showCounter && (
-          <span className="text-xs font-semibold tabular-nums text-white/50 px-1">
-            {active + 1} / {n}
-          </span>
+          <>
+            <span
+              aria-hidden="true"
+              className="relative z-10 hidden sm:block w-px h-4 bg-gradient-to-b from-transparent via-white/20 to-transparent"
+            />
+            <span className="relative z-10 hidden sm:inline-flex items-center gap-1 px-1.5 text-[11px] font-medium tabular-nums tracking-wider text-white/70 whitespace-nowrap select-none">
+              <span className="text-white font-semibold">{formattedIndex}</span>
+              <span className="text-white/35">/</span>
+              <span>{formattedTotal}</span>
+            </span>
+          </>
         )}
 
-        {/* Next */}
+        {/* Hairline glass separator */}
+        {showArrows && showDots && (
+          <span
+            aria-hidden="true"
+            className="relative z-10 w-px h-4 bg-gradient-to-b from-transparent via-white/25 to-transparent"
+          />
+        )}
+
+        {/* Next button */}
         {showArrows && (
           <motion.button
             type="button"
@@ -610,11 +902,22 @@ export const CoolSlideGallery: React.FC<CoolSlideGalleryProps> = ({
               e.stopPropagation();
               step(1);
             }}
-            className="p-2 rounded-full transition-colors text-white/70 hover:text-white hover:bg-white/10 cursor-pointer"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
+            className={cn(
+              "relative z-10 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer",
+              "text-white/85 hover:text-white transition-all duration-150",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            )}
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%)",
+              border: "1px solid rgba(255,255,255,0.18)",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 6px rgba(0,0,0,0.22)",
+            }}
+            whileHover={{ scale: 1.06, backgroundColor: "rgba(255,255,255,0.2)" }}
+            whileTap={{ scale: 0.92 }}
+            transition={{ duration: 0.14 }}
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4 stroke-[2.25]" />
           </motion.button>
         )}
       </div>

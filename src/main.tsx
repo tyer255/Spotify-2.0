@@ -4,15 +4,24 @@ import { GoogleBotCrawlDirectory } from "./utils/googleBotSeo";
 import * as searchRanker from "./utils/searchRanker";
 import "./utils/searchAccelerator";
 import { mountPlaylistFolderCover } from "./components/PlaylistFolderCover";
+import { hydratePersonalizedHomeOnBoot, refreshPersonalizedHomeInBackground } from "./utils/onboardingPersonalizer";
 if (typeof window !== "undefined") {
   Object.defineProperty(window, "__spotizSearchRanker", { value: searchRanker, enumerable: false, configurable: true });
   Object.defineProperty(window, "__mountPlaylistFolderCover", { value: mountPlaylistFolderCover, enumerable: false, configurable: true });
+  try {
+    hydratePersonalizedHomeOnBoot();
+  } catch {}
+  setTimeout(() => {
+    try {
+      refreshPersonalizedHomeInBackground();
+    } catch {}
+  }, 1500);
 }
 
 // Force clear stale or plaintext client-side caches on new build
 if (typeof window !== "undefined") {
   try {
-    const CURRENT_CLIENT_BUILD = "v9.2.0-crossfade-engine";
+    const CURRENT_CLIENT_BUILD = "v9.3.0-personalized-onboarding";
     const lastBuild = localStorage.getItem("spotiz_client_build");
     const rawV10 = localStorage.getItem("spotiz_instant_stream_cache_v10");
     if (rawV10 && !rawV10.startsWith("HPX3$")) {
@@ -53,9 +62,12 @@ if (typeof window !== "undefined") {
 }
 
 import "./utils/spotifyHlsEngine";
+import { EchoAmbientModeHost } from "./components/EchoAmbientMode";
 import { HeadPhonixIntro } from "./components/HeadPhonixIntro";
 import { HeadPhonixEnhancerSuite } from "./components/HeadPhonixEnhancerSuite";
 import { HeadPhonixPodcastExperience } from "./components/HeadPhonixPodcastExperience";
+import { HeadPhonixAudiobookExperience } from "./components/HeadPhonixAudiobookExperience";
+import { DubLanguageOverlay } from "./components/DubLanguageOverlay";
 import "./bundle/index-Bfvfzxe6.js";
 import "./bundle/index-M2dOfOkA.css";
 import "./styles/liquid-glass.css";
@@ -72,6 +84,7 @@ import { ReloadPrompt } from "./components/ReloadPrompt";
 import { ArtworkSwipeHandler } from "./components/ArtworkSwipeHandler";
 import { HeadPhonixShareModal } from "./components/HeadPhonixShareModal";
 import { AmbientBackgroundManager } from "./components/AmbientBackgroundManager";
+import { HeadPhonixWeeklyRecap } from "./components/HeadPhonixWeeklyRecap";
 import React from "react";
 import { createRoot } from "react-dom/client";
 
@@ -106,6 +119,7 @@ const mountEnhancers = () => {
   createRoot(container).render(
     <>
       <AmbientBackgroundManager />
+      <EchoAmbientModeHost />
       <HeadPhonixIntro />
       <MobileHeroCarousel />
       <DesktopEnhancer />
@@ -117,6 +131,9 @@ const mountEnhancers = () => {
       <HeadPhonixShareModal />
       <HeadPhonixEnhancerSuite />
       <HeadPhonixPodcastExperience />
+      <HeadPhonixAudiobookExperience />
+      <DubLanguageOverlay />
+      <HeadPhonixWeeklyRecap />
       <GoogleBotCrawlDirectory />
     </>
   );

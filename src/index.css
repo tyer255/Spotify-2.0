@@ -205,3 +205,40 @@ html body #spotiz-reset-guest-modal > div:not(.backdrop-blur-sm),
 html body #headphonix-update-modal-backdrop > div {
   background-color: #181818 !important;
 }
+
+/* 12. Horizontal Track Row Cards ("Start listening") Single-Line Truncation
+   Overrides broad grid multi-line clamp in bundled CSS so titles never break mid-word */
+html body #root main .spotiz-track-row-card h4,
+html body #root main .spotiz-track-row-title,
+html body #root main [class*="grid"] .group.flex.items-center h4 {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: unset !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  margin-bottom: 2px !important;
+}
+
+html body #root main .spotiz-track-row-card p,
+html body #root main .spotiz-track-row-artist,
+html body #root main [class*="grid"] .group.flex.items-center p {
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  word-break: normal !important;
+}
+
+/* 13. Tablet Split-View Section Spacing (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  html body #root main section,
+  html body #root main section[data-ambient-section="true"] {
+    padding: 1rem 1.125rem !important;
+    border-radius: 1.25rem !important;
+    margin-bottom: 1.25rem !important;
+  }
+}
+

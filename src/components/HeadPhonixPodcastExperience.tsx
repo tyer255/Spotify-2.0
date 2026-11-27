@@ -359,20 +359,36 @@ export const SpotifyPodcastExperience: React.FC = () => {
   const [isVideoFullscreen, setIsVideoFullscreen] = useState(false);
   const [currentActiveChapterIndex, setCurrentActiveChapterIndex] = useState<number>(-1);
   const [isPlayerDescExpanded, setIsPlayerDescExpanded] = useState(false);
-  const [activeMenuEpisodeId, setActiveMenuEpisodeId] = useState<string | null>(null);
+  const [activeContinueMenu, setActiveContinueMenu] = useState<{
+    episode: PodcastEpisode;
+    top: number;
+    left: number;
+  } | null>(null);
 
-  // Close three-dot menu on outside click
+  // Close three-dot menu on outside click, scroll, resize, or Escape
   useEffect(() => {
-    if (!activeMenuEpisodeId) return;
+    if (!activeContinueMenu) return;
     const handleOutsideClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && !target.closest('[data-continue-menu]')) {
-        setActiveMenuEpisodeId(null);
+        setActiveContinueMenu(null);
       }
     };
+    const handleDismiss = () => setActiveContinueMenu(null);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveContinueMenu(null);
+    };
     window.addEventListener('click', handleOutsideClick, true);
-    return () => window.removeEventListener('click', handleOutsideClick, true);
-  }, [activeMenuEpisodeId]);
+    window.addEventListener('scroll', handleDismiss, true);
+    window.addEventListener('resize', handleDismiss);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('click', handleOutsideClick, true);
+      window.removeEventListener('scroll', handleDismiss, true);
+      window.removeEventListener('resize', handleDismiss);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeContinueMenu]);
 
   // Single authoritative HTMLVideoElement created once for the entire session
   const persistentVideoEl = useMemo(() => {
@@ -610,7 +626,7 @@ export const SpotifyPodcastExperience: React.FC = () => {
         e.stopPropagation();
         e.preventDefault();
       }
-      setActiveMenuEpisodeId(null);
+      setActiveContinueMenu(null);
       setContinueListening((prev) => {
         const next = { ...prev };
         delete next[episodeId];
@@ -1635,24 +1651,29 @@ export const SpotifyPodcastExperience: React.FC = () => {
 
   const handleShareEpisode = useCallback(
     (ep: PodcastEpisode, show?: PodcastShow | null) => {
-      const sharePayload = {
-        type: 'podcast' as const,
-        data: {
-          id: ep.id,
-          title: ep.title,
-          showTitle: ep.showTitle || show?.title || 'Podcast',
-          publisher: show?.publisher || ep.showPublisher || 'Podcast',
-          artworkUrl: ep.artworkUrl || ep.squareArtworkUrl || show?.artworkUrl,
-          showArtworkUrl: show?.artworkUrl || ep.artworkUrl,
-          durationSec: ep.durationSec,
-          description: ep.description || `Episode from ${ep.showTitle || show?.title || 'Podcast'}`
-        }
+      const artwork =
+        ep.artworkUrl || ep.squareArtworkUrl || show?.artworkUrl || '/pwa-512x512.png';
+      const showTitle = ep.showTitle || show?.title || ep.showPublisher || 'Podcast';
+      const unifiedCardPayload = {
+        id: ep.id,
+        title: ep.title,
+        artist: showTitle,
+        showTitle,
+        album: showTitle,
+        duration: ep.durationSec || 0,
+        isPodcastEpisode: true,
+        shareKind: 'podcast' as const,
+        artworkUrl: artwork,
+        images: { small: artwork, medium: artwork, large: artwork },
+        description: ep.description || `Episode from ${showTitle}`,
       };
       if (typeof window !== 'undefined') {
-        if ((window as any).__openHeadPhonixShare) {
-          (window as any).__openHeadPhonixShare(sharePayload);
+        if ((window as any).__spotizOpenSongShare) {
+          (window as any).__spotizOpenSongShare(unifiedCardPayload);
         } else {
-          window.dispatchEvent(new CustomEvent('headphonix:open_share', { detail: sharePayload }));
+          window.dispatchEvent(
+            new CustomEvent('headphonix:open_card_share', { detail: unifiedCardPayload })
+          );
         }
       }
     },
@@ -1660,25 +1681,35 @@ export const SpotifyPodcastExperience: React.FC = () => {
   );
 
   const handleShareItem = useCallback(
-    async (title: string, subtitle: string, shareUrl?: string, artwork?: string) => {
-      const sharePayload = {
-        type: 'podcast' as const,
-        data: {
-          id: `share-${Math.random().toString(36).substring(2, 8)}`,
-          title,
-          showTitle: subtitle,
-          publisher: subtitle,
-          artworkUrl: artwork || '/pwa-512x512.png',
-          showArtworkUrl: artwork || '/pwa-512x512.png',
-          durationSec: 0,
-          description: `${title} • ${subtitle}`
-        }
+    async (
+      title: string,
+      subtitle: string,
+      _shareUrl?: string,
+      artwork?: string,
+      shareKind: 'podcast' | 'artist' = 'podcast',
+      itemId?: string
+    ) => {
+      const img = artwork || '/pwa-512x512.png';
+      const unifiedCardPayload = {
+        id: itemId || `share-${Math.random().toString(36).substring(2, 8)}`,
+        title,
+        artist: subtitle || (shareKind === 'artist' ? 'Artist' : 'Podcast'),
+        showTitle: subtitle || 'Podcast',
+        album: subtitle || 'Podcast',
+        duration: 0,
+        isPodcastEpisode: shareKind === 'podcast',
+        shareKind,
+        artworkUrl: img,
+        images: { small: img, medium: img, large: img },
+        description: `${title} • ${subtitle}`,
       };
       if (typeof window !== 'undefined') {
-        if ((window as any).__openHeadPhonixShare) {
-          (window as any).__openHeadPhonixShare(sharePayload);
+        if ((window as any).__spotizOpenSongShare) {
+          (window as any).__spotizOpenSongShare(unifiedCardPayload);
         } else {
-          window.dispatchEvent(new CustomEvent('headphonix:open_share', { detail: sharePayload }));
+          window.dispatchEvent(
+            new CustomEvent('headphonix:open_card_share', { detail: unifiedCardPayload })
+          );
         }
       }
     },
@@ -2549,7 +2580,9 @@ export const SpotifyPodcastExperience: React.FC = () => {
                         selectedShow.title,
                         selectedShow.publisher,
                         selectedShow.shareUrl,
-                        selectedShow.artworkUrl
+                        selectedShow.artworkUrl,
+                        'podcast',
+                        selectedShow.id
                       )
                     }
                     className="p-2 text-[#b3b3b3] hover:text-white transition-colors cursor-pointer"
@@ -2820,7 +2853,14 @@ export const SpotifyPodcastExperience: React.FC = () => {
                     <button
                       type="button"
                       onClick={() =>
-                        handleShareItem(viewedCreator.name, 'Podcast')
+                        handleShareItem(
+                          viewedCreator.name,
+                          'Podcast Creator',
+                          undefined,
+                          viewedCreator.avatarUrl || viewedCreator.shows[0]?.artworkUrl,
+                          'artist',
+                          `creator-${viewedCreator.name.toLowerCase().replace(/\s+/g, '-')}`
+                        )
                       }
                       className="p-2 text-[#b3b3b3] hover:text-white transition-colors cursor-pointer"
                       title="Share"
@@ -3230,31 +3270,32 @@ export const SpotifyPodcastExperience: React.FC = () => {
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       e.preventDefault();
-                                      setActiveMenuEpisodeId(
-                                        activeMenuEpisodeId === episode.id ? null : episode.id
+                                      if (activeContinueMenu?.episode.id === episode.id) {
+                                        setActiveContinueMenu(null);
+                                        return;
+                                      }
+                                      const rect = e.currentTarget.getBoundingClientRect();
+                                      const menuWidth = 200;
+                                      const menuHeight = 104;
+                                      const pad = 12;
+                                      const left = Math.max(
+                                        pad,
+                                        Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - pad)
                                       );
+                                      const openUpward =
+                                        window.innerHeight - rect.bottom < menuHeight + pad &&
+                                        rect.top > menuHeight + pad;
+                                      const top = openUpward
+                                        ? rect.top - menuHeight - 6
+                                        : rect.bottom + 6;
+                                      setActiveContinueMenu({ episode, top, left });
                                     }}
-                                    className="p-1 rounded-full text-[#b3b3b3] hover:text-white hover:bg-white/10 transition-colors opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
+                                    className="p-1.5 rounded-full text-neutral-300 hover:text-white bg-white/[0.06] hover:bg-white/15 active:scale-95 transition-all opacity-100 cursor-pointer flex items-center justify-center"
                                     title="More options"
                                     aria-label="More options"
                                   >
-                                    <MoreHorizontal className="w-4 h-4" />
+                                    <MoreHorizontal className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                                   </button>
-                                  {activeMenuEpisodeId === episode.id && (
-                                    <div
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="absolute right-0 top-full mt-1 w-48 bg-[#282828] rounded-md shadow-2xl border border-white/10 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
-                                    >
-                                      <button
-                                        type="button"
-                                        onClick={(e) => removeFromContinueListening(episode.id, e)}
-                                        className="w-full px-3.5 py-2 text-left text-xs font-semibold text-white/90 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition-colors cursor-pointer"
-                                      >
-                                        <Trash2 className="w-4 h-4 text-[#b3b3b3]" />
-                                        <span>Remove from History</span>
-                                      </button>
-                                    </div>
-                                  )}
                                 </div>
                               </div>
                               <p className="text-xs text-[#b3b3b3] truncate">
@@ -3399,6 +3440,48 @@ export const SpotifyPodcastExperience: React.FC = () => {
             )}
           </div>,
           nativePodcastsHost
+        )}
+
+      {/* Floating Portal Dropdown Menu for Continue Listening 3-Dot Button (Zero Overlap on Mobile & Desktop) */}
+      {activeContinueMenu &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            data-continue-menu="true"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'fixed',
+              top: `${activeContinueMenu.top}px`,
+              left: `${activeContinueMenu.left}px`,
+              zIndex: 99999,
+            }}
+            className="w-[200px] bg-[#242424] rounded-xl shadow-[0_18px_48px_rgba(0,0,0,0.85)] border border-white/15 py-1.5 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-100 select-none"
+          >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                const ep = activeContinueMenu.episode;
+                setActiveContinueMenu(null);
+                handleShareEpisode(ep);
+              }}
+              className="w-full px-3.5 py-2.5 text-left text-[13px] font-semibold text-white/95 hover:text-white hover:bg-white/10 active:bg-white/15 flex items-center gap-2.5 transition-colors cursor-pointer"
+            >
+              <Share2 className="w-4 h-4 text-neutral-300 shrink-0" />
+              <span>Share</span>
+            </button>
+            <div className="h-px bg-white/10 my-1 mx-2" />
+            <button
+              type="button"
+              onClick={(e) => removeFromContinueListening(activeContinueMenu.episode.id, e)}
+              className="w-full px-3.5 py-2.5 text-left text-[13px] font-semibold text-white/95 hover:text-white hover:bg-white/10 active:bg-white/15 flex items-center gap-2.5 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4 text-neutral-300 shrink-0" />
+              <span>Remove from History</span>
+            </button>
+          </div>,
+          document.body
         )}
     </>
   );

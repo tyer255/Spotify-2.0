@@ -36,7 +36,7 @@ interface ImportedTrack {
 }
 
 interface ImportedPlaylistData {
-  source: 'spotify' | 'youtube';
+  source: 'spotify' | 'youtube' | 'apple';
   sourceId: string;
   title: string;
   description: string;
@@ -50,6 +50,11 @@ interface PlaylistImporterModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+import {
+  isAppleMusicInput,
+  extractAppleMusicPlaylistClient,
+} from '../utils/appleMusicExtractor';
 
 function formatDuration(sec: number): string {
   if (!sec || isNaN(sec) || sec <= 0) return '3:30';
@@ -149,6 +154,20 @@ const YouTubeMonochromeSvg: React.FC<{ className?: string }> = ({
   </svg>
 );
 
+const AppleMusicMonochromeSvg: React.FC<{ className?: string }> = ({
+  className = 'w-5 h-5',
+}) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83zM15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3z" />
+  </svg>
+);
+
+function getSourceLabel(source: ImportedPlaylistData['source']): string {
+  if (source === 'apple') return 'Apple Music';
+  if (source === 'spotify') return 'Spotify';
+  return 'YouTube';
+}
+
 export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
   isOpen,
   onClose,
@@ -166,7 +185,7 @@ export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
   const handleExtract = async (overrideUrl?: string) => {
     const targetUrl = (overrideUrl !== undefined ? overrideUrl : urlInput).trim();
     if (!targetUrl) {
-      setError('Paste a public Spotify or YouTube playlist link to begin.');
+      setError('Paste a public Spotify, YouTube, or Apple Music playlist link to begin.');
       return;
     }
 
@@ -175,6 +194,15 @@ export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
     setImportedPlaylistId(null);
 
     try {
+      if (isAppleMusicInput(targetUrl)) {
+        const appleData = await extractAppleMusicPlaylistClient(targetUrl);
+        setPreviewData(appleData);
+        setCustomTitle(appleData.title || 'Imported Playlist');
+        setExcludedIds(new Set());
+        setTrackFilter('');
+        return;
+      }
+
       const res = await fetch('/api/playlists/import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -204,7 +232,8 @@ export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
         if (
           text.includes('spotify.com') ||
           text.includes('youtube.com') ||
-          text.includes('youtu.be')
+          text.includes('youtu.be') ||
+          isAppleMusicInput(text)
         ) {
           handleExtract(text.trim());
         }
@@ -252,7 +281,7 @@ export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
       const finalTitle = customTitle.trim() || previewData.title || 'Imported Playlist';
       const finalDesc =
         previewData.description ||
-        `Imported from ${previewData.source === 'spotify' ? 'Spotify' : 'YouTube'} • ${selectedTracks.length} songs`;
+        `Imported from ${getSourceLabel(previewData.source)} • ${selectedTracks.length} songs`;
 
       if (uCtx?.createPlaylist) {
         const created = await uCtx.createPlaylist(
@@ -382,7 +411,7 @@ export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
                     Import External Playlist
                   </h2>
                   <p className="text-[11px] text-neutral-400 truncate">
-                    Spotify & YouTube playlists to Your Library
+                    Spotify, YouTube & Apple Music playlists to Your Library
                   </p>
                 </div>
               </div>
@@ -420,7 +449,7 @@ export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
                         handleExtract();
                       }
                     }}
-                    placeholder="Paste Spotify or YT Music link..."
+                    placeholder="Paste Spotify, YouTube or Apple Music link..."
                     className="flex-1 w-full bg-transparent text-[13px] sm:text-sm text-white placeholder-neutral-400 focus:outline-none min-w-0 truncate"
                   />
 
@@ -524,9 +553,9 @@ export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
                 </div>
               )}
 
-              {/* Supported Sources Info Cards */}
+              {/* Supported Sources Info Cards (Spotify, YouTube & Apple Music) */}
               {!previewData && !loading && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-start gap-3">
                     <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white shrink-0">
                       <SpotifyMonochromeSvg className="w-4 h-4" />
@@ -554,6 +583,20 @@ export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
                       </p>
                     </div>
                   </div>
+
+                  <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white shrink-0">
+                      <AppleMusicMonochromeSvg className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-xs sm:text-sm font-bold text-white">
+                        Apple Music Playlists & Albums
+                      </h4>
+                      <p className="text-[11px] text-neutral-400 mt-0.5 leading-relaxed">
+                        Supports public playlist and album links from music.apple.com across all regions.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -576,11 +619,13 @@ export const PlaylistImporterModal: React.FC<PlaylistImporterModalProps> = ({
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-neutral-300">
                         {previewData.source === 'spotify' ? (
                           <SpotifyMonochromeSvg className="w-3.5 h-3.5 text-white shrink-0" />
+                        ) : previewData.source === 'apple' ? (
+                          <AppleMusicMonochromeSvg className="w-3.5 h-3.5 text-white shrink-0" />
                         ) : (
                           <YouTubeMonochromeSvg className="w-3.5 h-3.5 text-white shrink-0" />
                         )}
                         <span className="font-semibold">
-                          {previewData.source === 'spotify' ? 'Spotify' : 'YouTube'}
+                          {getSourceLabel(previewData.source)}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>{selectedTracks.length} songs</span>

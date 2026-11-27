@@ -143,6 +143,9 @@ function shouldTunnelApiPath(pathnameAndQuery: string): boolean {
   if (/\/api\/(?:v1\/)?track\/[^/]+\/stream(?:\?|$)/.test(pathnameAndQuery)) {
     return false;
   }
+  if (/\/api\/audiobooks\/[^/]+\/stream(?:\?|$)/.test(pathnameAndQuery)) {
+    return false;
+  }
   if (/\/api\/share\/[^/]+\/image\.png/.test(pathnameAndQuery)) {
     return false;
   }

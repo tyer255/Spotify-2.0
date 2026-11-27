@@ -10,10 +10,12 @@
     "lint": "tsc --noEmit --skipLibCheck"
   },
   "dependencies": {
+    "@types/three": "^0.187.0",
     "cors": "^2.8.6",
     "express": "^4.22.2",
     "express-rate-limit": "^8.7.0",
     "spotify-canvas": "^1.0.1",
+    "three": "^0.187.0",
     "youtubei.js": "^18.1.0",
     "yt-search": "^2.13.1"
   },

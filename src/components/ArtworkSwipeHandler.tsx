@@ -30,6 +30,7 @@ export const ArtworkSwipeHandler: React.FC = () => {
     let isTracking = false;
     let targetContainer: HTMLElement | null = null;
     let isHorizontalGesture = false;
+    let thresholdHapticFired = false;
 
     const findAlbumArtContainer = (el: HTMLElement | null): HTMLElement | null => {
       if (!el) return null;
@@ -103,6 +104,7 @@ export const ArtworkSwipeHandler: React.FC = () => {
       isTracking = true;
       targetContainer = container;
       isHorizontalGesture = false;
+      thresholdHapticFired = false;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
@@ -125,6 +127,14 @@ export const ArtworkSwipeHandler: React.FC = () => {
 
       if (isHorizontalGesture) {
         if (e.cancelable) e.preventDefault();
+        if (!thresholdHapticFired && Math.abs(deltaX) >= 45) {
+          thresholdHapticFired = true;
+          try {
+            if (navigator.vibrate) navigator.vibrate(8);
+          } catch {}
+        } else if (thresholdHapticFired && Math.abs(deltaX) < 30) {
+          thresholdHapticFired = false;
+        }
         const damp = Math.min(65, Math.abs(deltaX) * 0.45) * Math.sign(deltaX);
         targetContainer.style.transition = 'none';
         targetContainer.style.transform = `translateX(${damp}px) scale(0.985)`;
@@ -157,6 +167,7 @@ export const ArtworkSwipeHandler: React.FC = () => {
       isTracking = false;
       targetContainer = null;
       isHorizontalGesture = false;
+      thresholdHapticFired = false;
     };
 
     // Pointer events (Desktop mouse drag & pen)

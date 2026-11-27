@@ -169,10 +169,23 @@ var GuestSystemManager = () => {
         "spotify_saved_podcasts_data",
         "spotify_offline_tracks",
         "spotify_profile_name",
+        "spotify_guest_name",
         "spotify_profile_avatar",
-        "spotiz_guest_created_at"
+        "spotify_followed_artists",
+        "spotify_followed_artists_data",
+        "spotiz_guest_created_at",
+        "headphonix_onboarded",
+        "headphonix_onboarding_completed_v1",
+        "headphonix_onboarding_profile_v1",
+        "headphonix_personalized_home_v1"
       ];
       keysToClear.forEach((k8) => safeStorageRemove(k8));
+      try {
+        delete (window as any).__headphonixPersonalizedHome;
+        if (window.indexedDB && typeof indexedDB.deleteDatabase === "function") {
+          indexedDB.deleteDatabase("headphonix_personalization_idb");
+        }
+      } catch (_10) {}
       purgeLegacyLoginData();
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let p12 = "";
